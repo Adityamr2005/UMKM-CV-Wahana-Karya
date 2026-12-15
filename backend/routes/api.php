@@ -4,6 +4,7 @@ use App\Http\Controllers\Api\CategoryController;
 use App\Http\Controllers\Api\HealthController;
 use App\Http\Controllers\Api\ProductController;
 use App\Http\Controllers\Api\SearchLogController;
+use App\Http\Controllers\Api\V1\AnalyticsController;
 use App\Http\Controllers\Api\V1\AuthController;
 use App\Http\Controllers\Api\V1\CategoryController as V1CategoryController;
 use App\Http\Controllers\Api\V1\ChatbotController;
@@ -24,6 +25,12 @@ Route::prefix('v1')->name('api.v1.')->group(function (): void {
     Route::middleware('auth:sanctum')->group(function (): void {
         Route::get('/auth/me', [AuthController::class, 'me'])->middleware('staff')->name('auth.me');
         Route::post('/auth/logout', [AuthController::class, 'logout'])->name('auth.logout');
+    });
+    Route::middleware(['auth:sanctum', 'staff'])->group(function (): void {
+        Route::get('/analytics/summary', [AnalyticsController::class, 'summary'])
+            ->name('analytics.summary');
+        Route::get('/analytics/search-logs', [V1SearchLogController::class, 'index'])
+            ->name('analytics.search-logs.index');
     });
     Route::get('/health', V1HealthController::class)->name('health');
     Route::get('/products', [V1ProductController::class, 'index'])->name('products.index');
