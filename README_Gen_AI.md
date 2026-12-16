@@ -149,3 +149,26 @@ Layanan di-deploy menggunakan Docker pada Railway (`https://umkm-cv-wahana-karya
 | `GET` | `/products/{product_id}` | Mengambil rincian lengkap satu produk berdasarkan ID (`WK-001` s.d. `WK-011`). |
 | `POST` | `/chat` | Memproses kueri pelanggan melalui klasifikasi intent, *Hybrid RAG*, *guardrails*, dan generasi jawaban (dilindungi `X-API-Key`). |
 | `GET` | `/docs` | Dokumentasi interaktif **Swagger UI / OpenAPI 3.1**. |
+
+### 📦 Tautan Unduh & Cara Memuat (*Load*) Model AI
+
+* **Tautan Google Drive Model (`intent_classifier_v7.joblib` & Artefak):** 👉 [Unduh Model AI — Tim A26-CS258](https://drive.google.com/drive/folders/1elqpQdD7A_UmDPw0qa9lMjjTv8mOmw9F?usp=sharing)  
+
+**Contoh cara memuat (*load*) dan menjalankan inferensi model secara lokal:**
+```python
+import joblib
+
+# 1. Muat model klasifikasi 12 intent yang telah diunduh dari Google Drive
+model = joblib.load("intent_classifier_v7.joblib")
+
+# 2. Uji prediksi maksud pertanyaan pengguna
+sample_queries = [
+    "berapa harga laptop lenovo thinkpad?",
+    "tolong carikan printer yang cocok buat cetak banyak",
+    "mau pesan 2 unit epson l6290"
+]
+
+predictions = model.predict(sample_queries)
+for q, intent in zip(sample_queries, predictions):
+    print(f"Query: {q} -> Intent: {intent}")
+```
