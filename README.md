@@ -111,7 +111,7 @@ CAPSTONE PROJECT/
 - Hadir dalam 2 mode: **Floating Widget** di pojok kanan bawah pada seluruh halaman, dan **Halaman Interaktif Dedicated** (`/chatbot`).
 - Mendukung sitasi sumber *Knowledge Base*, klasifikasi *Intent*, dan pembatasan konteks (*Guardrails*) khusus pengadaan IT UMKM.
 - Otomatis mendeteksi konteks produk jika pengguna membuka chatbot dari halaman detail barang.
-- * **Dokumentasi Teknis Model AI, Evaluasi 12 Intent, & Unduh Model:** 👉 **[Lihat `README_Gen_AI.md`](./README_Gen_AI.md)**
+- **Dokumentasi Teknis Model AI, Evaluasi 12 Intent, & Unduh Model:** 👉 **[Lihat `README_Gen_AI.md`](./README_Gen_AI.md)**
 
 ### 4. Dashboard Analitik UMKM (Pemenuhan Main Quest Capstone)
 - Ringkasan metrik: Total Produk Aktif, Kategori, Konsultasi SPH, dan Total Search Logs.
