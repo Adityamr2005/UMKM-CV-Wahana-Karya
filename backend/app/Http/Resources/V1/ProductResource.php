@@ -12,6 +12,9 @@ class ProductResource extends JsonResource
         return [
             'id' => $this->id,
             'product_code' => $this->product_code,
+            'listing_status' => $this->listing_status,
+            'availability_status' => $this->availability_status,
+            'requires_confirmation' => $this->requiresConfirmation(),
             'name' => $this->name,
             'category' => $this->category->slug,
             'category_name' => $this->category->name,
@@ -29,5 +32,15 @@ class ProductResource extends JsonResource
             'features' => $this->features ?? [],
             'tags' => $this->tags ?? [],
         ];
+    }
+
+    private function requiresConfirmation(): bool
+    {
+        $metadataRequiresStatusCheck = is_array($this->source_metadata)
+            && ($this->source_metadata['needs_status_check'] ?? false) === true;
+
+        return $this->availability_status === 'on_request'
+            || ! empty($this->specifications_uncertain)
+            || $metadataRequiresStatusCheck;
     }
 }

@@ -14,7 +14,8 @@ class Product extends Model
     protected $fillable = [
         'category_id', 'product_code', 'name', 'brand', 'sku', 'price', 'stock', 'stock_status',
         'tkdn_status', 'image', 'short_desc', 'description', 'specifications',
-        'features', 'tags', 'is_active',
+        'features', 'tags', 'is_active', 'listing_status', 'availability_status',
+        'source_product_type', 'specifications_uncertain', 'specifications_missing', 'source_metadata',
     ];
 
     protected function casts(): array
@@ -23,6 +24,9 @@ class Product extends Model
             'price' => 'integer',
             'stock' => 'integer',
             'specifications' => 'array',
+            'specifications_uncertain' => 'array',
+            'specifications_missing' => 'array',
+            'source_metadata' => 'array',
             'features' => 'array',
             'tags' => 'array',
             'is_active' => 'boolean',
@@ -36,7 +40,14 @@ class Product extends Model
 
     public function scopePublic(Builder $query): Builder
     {
-        return $query->where('is_active', true);
+        $publicAvailability = config('product_master.public_availability_statuses', ['listed', 'on_request']);
+
+        return $query->where('is_active', true)
+            ->where(function (Builder $query) use ($publicAvailability): void {
+                // Null preserves legacy products until they receive an explicit reviewed classification.
+                $query->whereNull('availability_status')
+                    ->orWhereIn('availability_status', $publicAvailability);
+            });
     }
 
     public function scopeMatchingSearch(Builder $query, ?string $term): Builder
