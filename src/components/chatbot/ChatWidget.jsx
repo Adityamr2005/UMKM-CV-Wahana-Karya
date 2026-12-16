@@ -94,8 +94,8 @@ export default function ChatWidget({ defaultOpen = false, initialProductId = nul
   };
 
   const quickPrompts = [
-    'Rekomendasi laptop kantor dengan TKDN > 40%',
-    'Berapa harga & garansi ThinkPad L14?',
+    'Printer Epson EcoTank yang sedang tayang',
+    'Detail Video Conference Logitech GROUP (WK-003)',
   ];
 
   return (

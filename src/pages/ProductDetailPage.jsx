@@ -15,7 +15,7 @@ import {
   Minus,
 } from 'lucide-react';
 import productService from '../services/productService';
-import { formatRupiah } from '../services/normalizers';
+import { formatRupiah, getProductStatusStyle } from '../services/normalizers';
 import { useAppState } from '../context/appState';
 import WhatsAppButton from '../components/common/WhatsAppButton';
 import ProductCard from '../components/catalog/ProductCard';
@@ -151,6 +151,7 @@ export default function ProductDetailPage() {
   }
 
   const totalEstimate = formatRupiah((product.price || 0) * quantity);
+  const statusStyle = getProductStatusStyle(product);
 
   return (
     <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8 space-y-12">
@@ -233,7 +234,7 @@ export default function ProductDetailPage() {
             <div className="pt-2 flex flex-wrap items-baseline gap-4">
               <div>
                 <span className="block text-[11px] font-bold text-slate-400 uppercase tracking-wider">
-                  Estimasi Harga Pengadaan (HPS)
+                  Harga Katalog ({product.tax || 'PPN 12%'})
                 </span>
                 <span className="text-2xl sm:text-3xl font-black text-blue-600">
                   {product.priceFormatted}
@@ -242,12 +243,20 @@ export default function ProductDetailPage() {
               </div>
 
               <div className="self-end pb-1">
-                <span className="inline-flex items-center gap-1.5 text-xs font-bold text-emerald-800 bg-emerald-100/80 px-3 py-1 rounded-lg border border-emerald-300">
-                  <span className="w-2 h-2 rounded-full bg-emerald-500 animate-pulse"></span>
+                <span
+                  className={`inline-flex items-center gap-1.5 text-xs font-bold px-3 py-1 rounded-lg border ${statusStyle.badgeClass}`}
+                >
+                  <span className={`w-2 h-2 rounded-full ${statusStyle.dotClass}`}></span>
                   {product.stockStatus} ({product.stock} Unit)
                 </span>
               </div>
             </div>
+            {product.statusNote && (
+              <p className="text-xs text-slate-600 bg-slate-100 px-3.5 py-2.5 rounded-xl border border-slate-200 mt-2">
+                <strong className="text-slate-800">Keterangan Status: </strong>
+                {product.statusNote}
+              </p>
+            )}
           </div>
 
           {/* Description */}

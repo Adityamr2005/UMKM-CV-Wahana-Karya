@@ -161,7 +161,7 @@ export default function HomePage() {
     }
   };
 
-  const brandPartners = ['Lenovo', 'ASUS', 'Dell', 'HP', 'Epson', 'MikroTik', 'Synology', 'Schneider APC'];
+  const brandPartners = ['Lenovo', 'ASUS', 'Epson', 'Logitech', 'Sony'];
 
   const showLoading = loading || qaViewMode === 'loading';
   const showError = !showLoading && (qaViewMode === 'error' || Boolean(error));
@@ -190,7 +190,7 @@ export default function HomePage() {
             </h1>
 
             <p className="text-base sm:text-lg text-slate-300 leading-relaxed font-normal">
-              Akses cepat spesifikasi resmi laptop ber-TKDN, PC desktop kantor, server jaringan, hingga printer multifungsi. Dilengkapi asisten <strong className="text-white">AI Chatbot (RAG)</strong> dan tombol langsung ke PIC resmi (Pak Dwi) untuk penerbitan Surat Penawaran Harga (SPH).
+              Akses cepat spesifikasi resmi laptop bisnis, PC All-in-One, printer multifungsi, hingga perangkat video conference. Dilengkapi asisten <strong className="text-white">AI Chatbot (RAG)</strong> dan tombol langsung ke PIC resmi (Pak Dwi) untuk konfirmasi stok dan penerbitan Surat Penawaran Harga (SPH).
             </p>
 
             {/* Interactive Search Bar in Hero */}
@@ -199,19 +199,19 @@ export default function HomePage() {
                 value={searchQuery}
                 onChange={setSearchQuery}
                 onClear={() => setSearchQuery('')}
-                placeholder="Cari laptop TKDN, ThinkPad, Core i5, Switch 24 port, printer epson..."
+                placeholder="Cari Lenovo IdeaPad, ASUS Vivobook, PC AIO, Video Conference, Lensa Sony, Epson..."
               />
             </div>
 
             {/* Quick Metrics & Pillars */}
             <div className="pt-4 grid grid-cols-2 sm:grid-cols-4 gap-3 text-xs text-slate-300">
               <div className="p-3 rounded-xl bg-white/5 border border-white/10 backdrop-blur-sm">
-                <span className="block font-black text-lg text-emerald-400">&gt; 40%</span>
-                <span className="text-slate-400 text-[11px]">Kualifikasi TKDN Resmi</span>
+                <span className="block font-black text-lg text-emerald-400">11 Produk</span>
+                <span className="text-slate-400 text-[11px]">Katalog Master V8</span>
               </div>
               <div className="p-3 rounded-xl bg-white/5 border border-white/10 backdrop-blur-sm">
-                <span className="block font-black text-lg text-blue-400">100%</span>
-                <span className="text-slate-400 text-[11px]">Garansi Distributor Resmi</span>
+                <span className="block font-black text-lg text-blue-400">PPN 12%</span>
+                <span className="text-slate-400 text-[11px]">Harga Resmi Katalog</span>
               </div>
               <div className="p-3 rounded-xl bg-white/5 border border-white/10 backdrop-blur-sm">
                 <span className="block font-black text-lg text-indigo-400">AI RAG</span>

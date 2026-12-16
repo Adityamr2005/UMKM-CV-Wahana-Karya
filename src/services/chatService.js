@@ -3,31 +3,38 @@ import { MOCK_PRODUCTS } from '../data/mockProducts';
 
 /**
  * Service AI Chatbot (RAG & Intent Classification)
- * Berkomunikasi dengan endpoint Laravel (/api/chat/ask),
- * dan memiliki Mode Response Sementara (Simulasi Lokal) saat AI API belum aktif.
+ * Mendukung kontrak Laravel V1 (/api/v1/chatbot/ask -> { text })
+ * maupun fallback mode response sementara menggunakan 11 produk Product Master V8.
  */
 export const chatService = {
-  async sendMessage({ message, contextProductId = null, conversationHistory = [] }) {
+  async sendMessage({ message, contextProductId = null, sessionId = null }) {
     try {
-      const response = await apiClient.post('/chat/ask', {
-        message,
-        context_product_id: contextProductId,
-        history: conversationHistory,
+      const response = await apiClient.post('/v1/chatbot/ask', {
+        text: message,
+        session_id: sessionId || undefined,
       });
+
+      const payload = response.data?.data || response.data;
+      const matchedProduct = payload.product_id
+        ? MOCK_PRODUCTS.find(
+            (p) =>
+              String(p.productCode).toLowerCase() === String(payload.product_id).toLowerCase() ||
+              String(p.id) === String(payload.product_id)
+          )
+        : null;
 
       return {
         success: true,
-        answer: response.data.answer || response.data.response,
-        intent: response.data.intent || 'product_inquiry',
-        sources: response.data.sources || [],
-        recommendedProducts: response.data.recommended_products || [],
+        answer: payload.reply || payload.answer || payload.response,
+        intent: payload.intent || 'rag_v4_response',
+        sources: payload.sources || ['Catalog-IQ AI Service (RAG v4.0)'],
+        recommendedProducts: matchedProduct ? [matchedProduct] : payload.recommended_products || [],
         isMock: false,
         isTemporaryResponse: false,
       };
     } catch (error) {
       if (USE_MOCK_FALLBACK) {
-        // Simulasi latensi AI agar loading state terlihat natural saat testing
-        await new Promise((resolve) => setTimeout(resolve, 650));
+        await new Promise((resolve) => setTimeout(resolve, 550));
 
         const simulated = generateSimulatedRagResponse(message, contextProductId);
         return {
@@ -46,8 +53,8 @@ export const chatService = {
 };
 
 /**
- * Generator respons sementara (Simulasi RAG + Intent Classification + Guardrails)
- * Mencakup seluruh produk katalog CV Wahana Karya untuk kebutuhan uji UI/UX frontend.
+ * Generator respons sementara berbasis 11 produk Product Master V8 (WK-001 .. WK-011)
+ * dengan mempertahankan status masing-masing produk sesuai arahan Pak Dwi & Kak Wina.
  */
 function generateSimulatedRagResponse(userMsg, productId) {
   const msg = userMsg.toLowerCase();
@@ -57,130 +64,112 @@ function generateSimulatedRagResponse(userMsg, productId) {
   if (outOfScopeKeywords.some((kw) => msg.includes(kw))) {
     return {
       intent: 'out_of_scope_guardrail',
-      answer: `Maaf, sebagai **Asisten Pengadaan CV Wahana Karya**, saya hanya dapat membantu pertanyaan seputar katalog perangkat komputer, laptop ber-TKDN, jaringan kantor, server, printer, dan prosedur pengadaan barang IT (KBLI 47411).\n\nSilakan tanyakan spesifikasi atau rekomendasi produk yang Anda butuhkan untuk kantor atau instansi Anda.`,
-      sources: ['Prompt Guardrails CV Wahana Karya'],
+      answer: `Maaf, sebagai **Asisten Pengadaan CV Wahana Karya**, saya hanya dapat membantu pertanyaan seputar katalog perangkat komputer, laptop, PC AIO, printer, video conference, lensa kamera, dan prosedur pengadaan barang IT (KBLI 47411).\n\nSilakan tanyakan spesifikasi atau rekomendasi produk yang Anda butuhkan.`,
+      sources: ['Prompt Guardrails Catalog-IQ'],
       recommendedProducts: [],
     };
   }
 
   // 2. Konteks Produk Spesifik (dari halaman detail produk)
   if (productId) {
-    const product = MOCK_PRODUCTS.find((p) => String(p.id) === String(productId));
+    const product = MOCK_PRODUCTS.find(
+      (p) =>
+        String(p.id) === String(productId) ||
+        String(p.productCode).toLowerCase() === String(productId).toLowerCase()
+    );
     if (product) {
       if (msg.includes('garansi') || msg.includes('warranty')) {
         return {
-          intent: 'warranty_inquiry',
-          answer: `Untuk produk **${product.name}**, garansi resminya adalah: **${product.specifications['Garansi'] || 'Garansi Resmi Distributor'}**. Klaim layanan purna jual dapat dibantu langsung melalui tim CV Wahana Karya.`,
-          sources: [`Katalog ${product.name} - Spesifikasi Garansi`],
-          recommendedProducts: [product],
-        };
-      }
-      if (msg.includes('tkdn') || msg.includes('pemerintah') || msg.includes('bumn')) {
-        return {
-          intent: 'tkdn_inquiry',
-          answer: `Produk **${product.name}** memiliki status kualifikasi: **${product.tkdnStatus}**. Sangat sesuai untuk kebutuhan pengadaan instansi pemerintah, pendidikan, maupun BUMN.`,
-          sources: [`Database TKDN CV Wahana Karya - ${product.sku}`],
+          intent: 'product_specification',
+          answer: `Untuk **${product.name}** (${product.productCode}), informasi garansi yang tercatat adalah: **${product.specifications['Garansi'] || 'Dikonfirmasi melalui PIC (Pak Dwi)'}**.`,
+          sources: [`Product Master V8 - ${product.productCode}`],
           recommendedProducts: [product],
         };
       }
       return {
-        intent: 'product_detail',
-        answer: `Berikut ringkasan **${product.name}** (${product.sku}):\n• **Kategori**: ${product.categoryName}\n• **Prosesor / Inti**: ${product.specifications['Prosesor'] || product.specifications['Fungsi'] || product.specifications['Kapasitas Output'] || '-'}\n• **Estimasi Harga HPS**: ${product.priceFormatted}\n• **Status Stok**: ${product.stockStatus} (${product.stock} unit)\n\nKlik tombol **WhatsApp Pak Dwi** jika ingin langsung diterbitkan Surat Penawaran Harga (SPH).`,
-        sources: [`Katalog CV Wahana Karya: ${product.name}`],
+        intent: 'product_specification',
+        answer: `Ringkasan **${product.name}** (${product.productCode}):\n• **Kategori**: ${product.categoryName}\n• **Harga Katalog (${product.tax})**: ${product.priceFormatted}\n• **Status Etalase**: ${product.stockStatus} (Stok: ${product.stock} unit)\n${product.statusNote ? `• **Catatan**: ${product.statusNote}\n` : ''}\nKlik tombol **WhatsApp Pak Dwi** untuk konfirmasi ketersediaan dan penerbitan Surat Penawaran Harga (SPH).`,
+        sources: [`Product Master V8 - ${product.productCode}`],
         recommendedProducts: [product],
       };
     }
   }
 
-  // 3. Pertanyaan Video Conference / Kamera / Lensa Kamera
-  if (
-    msg.includes('video conference') ||
-    msg.includes('meeting') ||
-    msg.includes('rapat') ||
-    msg.includes('kamera') ||
-    msg.includes('lensa') ||
-    msg.includes('logitech') ||
-    msg.includes('canon')
-  ) {
-    const mediaProds = MOCK_PRODUCTS.filter(
-      (p) =>
-        p.category === 'accessories' &&
-        (p.tags.includes('video conference') || p.tags.includes('lensa kamera'))
-    );
+  // 3. Video Conference / Logitech / Rapat
+  if (msg.includes('video conference') || msg.includes('logitech') || msg.includes('rapat') || msg.includes('meeting')) {
+    const vcProd = MOCK_PRODUCTS.find((p) => p.productCode === 'WK-003');
     return {
-      intent: 'audiovisual_camera_inquiry',
-      answer: `Untuk kebutuhan **Video Conference & Peralatan Kamera** (termasuk dalam kategori *Aksesoris, Kamera & Periferal*), kami menyediakan:\n1. **Logitech Rally Bar Mini** (${mediaProds[0]?.priceFormatted || 'Rp 16.400.000'}) — Kamera rapat 4K Ultra-HD + AI Auto-Framing.\n2. **Canon RF 24-105mm f/4L IS USM** (${mediaProds[1]?.priceFormatted || 'Rp 18.900.000'}) — Lensa profesional untuk dokumentasi & kehumasan.\n\nKeduanya bergaransi resmi distributor Indonesia.`,
-      sources: ['Knowledge Base CV Wahana Karya - Aksesoris, Kamera & Periferal'],
+      intent: 'product_catalog_search',
+      answer: `Untuk kebutuhan **Video Conference** (kategori *Aksesoris & Periferal*), tersedia produk berstatus **Tayang**:\n• **${vcProd.name}** (${vcProd.productCode}) — Model ${vcProd.model}\n• Harga Katalog (PPN 12%): **${vcProd.priceFormatted}** | Stok: **${vcProd.stock} unit**\n• Spesifikasi: Kamera PTZ Full HD 1080p, zoom 10x lossless, speakerphone 4 mikrofon untuk 14–20 orang.`,
+      sources: ['Product Master V8 - WK-003'],
+      recommendedProducts: vcProd ? [vcProd] : [],
+    };
+  }
+
+  // 4. Lensa Kamera / Sony
+  if (msg.includes('lensa') || msg.includes('sony') || msg.includes('kamera')) {
+    const mediaProds = MOCK_PRODUCTS.filter((p) => p.category === 'accessories');
+    return {
+      intent: 'product_catalog_search',
+      answer: `Pada kategori **Aksesoris & Periferal**, terdapat 2 produk terkait kamera & video conference:\n1. **Video Conference Camera Logitech** (WK-003 — ${mediaProds[0]?.priceFormatted}) • Status: **Tayang** (Stok 2 unit).\n2. **Lensa Kamera Wide Sony FE 16-35mm f2.8** (WK-008 — ${mediaProds[1]?.priceFormatted}) • Status: **Tidak Tayang (Kurasi Ditolak)**, stok 0.\n\nUntuk permintaan lensa/kamera alternatif, silakan hubungi **Pak Dwi (PIC)** via WhatsApp.`,
+      sources: ['Product Master V8 - WK-003 & WK-008'],
       recommendedProducts: mediaProds,
     };
   }
 
-  // 4. Pertanyaan Jaringan / MikroTik / Switch atau Server / NAS (Kategori 0 produk di katalog -> opsi indent PIC)
+  // 5. Jaringan / Networking & Server (0 produk di katalog -> opsi indent PIC)
   if (
     msg.includes('mikrotik') ||
     msg.includes('switch') ||
-    msg.includes('jaringan') ||
-    msg.includes('lan') ||
     msg.includes('router') ||
+    msg.includes('jaringan') ||
+    msg.includes('networking') ||
     msg.includes('server') ||
     msg.includes('nas') ||
-    msg.includes('synology') ||
-    msg.includes('backup') ||
-    msg.includes('storage')
+    msg.includes('rack')
   ) {
     return {
-      intent: 'indent_procurement_inquiry',
-      answer: `Saat ini perangkat kategori **Jaringan & Networking** maupun **Server & Storage** belum ditampilkan stok regulernya di katalog (0 produk tampil).\n\nNamun **CV Wahana Karya** tetap melayani pengadaan perangkat jaringan (MikroTik/Cisco/Switch) maupun Server/NAS secara **pemesanan khusus / indent** sesuai spesifikasi KAK Anda.\n\nSilakan klik tombol **WhatsApp Pak Dwi** untuk mengajukan permintaan penawaran (SPH).`,
-      sources: ['SOP Pengadaan & Indent CV Wahana Karya'],
+      intent: 'non_catalog_product_request',
+      answer: `Saat ini kategori **Jaringan & Networking** maupun **Server & Storage** belum memiliki produk terdaftar di katalog (0 produk).\n\nAnda dapat menghubungi **Pak Dwi (PIC CV Wahana Karya)** melalui tombol **WhatsApp** untuk menanyakan pengadaan khusus (indent) sesuai spesifikasi KAK kantor Anda.`,
+      sources: ['Aturan Katalog Product Master V8'],
       recommendedProducts: [],
     };
   }
 
-  // 5. Pertanyaan UPS / Listrik / Stabilizer / APC
-  if (msg.includes('ups') || msg.includes('apc') || msg.includes('listrik') || msg.includes('baterai') || msg.includes('stabilizer')) {
-    const upsProd = MOCK_PRODUCTS.find((p) => p.sku === 'APC-BVX-1200VA');
+  // 6. Printer / Epson
+  if (msg.includes('printer') || msg.includes('epson') || msg.includes('ecotank') || msg.includes('scan') || msg.includes('cetak')) {
+    const printers = MOCK_PRODUCTS.filter((p) => p.category === 'printer');
     return {
-      intent: 'accessories_inquiry',
-      answer: `Untuk menjaga keamanan PC kantor dan peralatan rapat dari pemadaman listrik, kami merekomendasikan **${upsProd.name}** (${upsProd.priceFormatted}).\n• Kapasitas **1200VA / 650 Watts** dengan 5x colokan universal dan fitur AVR stabilisator tegangan otomatis.\n• Ready stock **${upsProd.stock} unit**.`,
-      sources: ['Knowledge Base CV Wahana Karya - Aksesoris, Kamera & Periferal'],
-      recommendedProducts: upsProd ? [upsProd] : [],
+      intent: 'product_recommendation',
+      answer: `Untuk kategori **Printer & Scanner**, tersedia 2 produk **Tayang** dan siap dipesan:\n1. **Printer EPSON EcoTank L6290** (WK-010 — **${printers[0]?.priceFormatted}**, Stok 3) — Print, Scan, Copy, Fax + ADF & Auto Duplex.\n2. **Printer Epson EcoTank L5290** (WK-011 — **${printers[1]?.priceFormatted}**, Stok 3) — Print, Scan, Copy, Fax + ADF 30 lembar, Wi-Fi Direct & Ethernet.`,
+      sources: ['Product Master V8 - WK-010 & WK-011'],
+      recommendedProducts: printers,
     };
   }
 
-  // 6. Pertanyaan Printer / Scan / Epson
-  if (msg.includes('printer') || msg.includes('scan') || msg.includes('cetak') || msg.includes('epson')) {
-    const printerProd = MOCK_PRODUCTS.find((p) => p.category === 'printer');
-    return {
-      intent: 'printer_inquiry',
-      answer: `Untuk kebutuhan cetak kantor yang hemat operasional, kami menyarankan **${printerProd.name}** (${printerProd.priceFormatted}).\n• Mendukung **Print, Scan, Copy** dengan sistem tangki tinta anti-tumpah dan konektivitas **Wi-Fi Direct**.\n• Garansi resmi Epson Indonesia 2 Tahun.`,
-      sources: ['Knowledge Base Produk Printer CV Wahana Karya'],
-      recommendedProducts: printerProd ? [printerProd] : [],
-    };
-  }
-
-  // 7. Pertanyaan PC Desktop / All-in-One / Workstation
-  if (msg.includes('pc') || msg.includes('desktop') || msg.includes('aio') || msg.includes('all in one') || msg.includes('workstation')) {
+  // 7. PC AIO / Desktop / Komputer
+  if (msg.includes('pc') || msg.includes('desktop') || msg.includes('aio') || msg.includes('komputer')) {
     const desktops = MOCK_PRODUCTS.filter((p) => p.category === 'desktop');
     return {
-      intent: 'desktop_recommendation',
-      answer: `Untuk perangkat PC Desktop & All-in-One kantor, tersedia 2 opsi unggulan di CV Wahana Karya:\n1. **Dell OptiPlex 7010 Tower** (${desktops[0]?.priceFormatted}) — Intel Core i7 Gen-13 + Monitor 24" untuk komputasi berat & akuntansi.\n2. **HP ProOne 240 G10 All-in-One** (${desktops[1]?.priceFormatted}) — Intel Core i5 hemat ruang meja kerja untuk resepsionis & front office.`,
-      sources: ['Knowledge Base CV Wahana Karya - PC Desktop & AIO'],
+      intent: 'product_catalog_search',
+      answer: `Berikut 3 unit **PC Desktop & AIO** pada Product Master V8 (status *Tidak Tayang / Turun Tayang* — dapat disediakan sesuai permintaan via PIC):\n1. **PC Lenovo AIO A100** (WK-009 — ${desktops[2]?.priceFormatted}, Core i3 N305, 8GB, 512GB SSD, Stok 1)\n2. **LENOVO PC AIO i5-12450H** (WK-004 — ${desktops[0]?.priceFormatted}, 8GB, 512GB SSD, 23.8", DVD, Stok 2)\n3. **LENOVO AIO 3 24IAP7** (WK-006 — ${desktops[1]?.priceFormatted}, 8GB, 512GB SSD, MX550 4GB, Stok 2)`,
+      sources: ['Product Master V8 - WK-004, WK-006, WK-009'],
       recommendedProducts: desktops,
     };
   }
 
-  // 8. Pertanyaan Laptop / Notebook / TKDN / Budget
-  if (msg.includes('laptop') || msg.includes('notebook') || msg.includes('tkdn') || msg.includes('thinkpad') || msg.includes('asus')) {
+  // 8. Laptop / Notebook
+  if (msg.includes('laptop') || msg.includes('notebook') || msg.includes('lenovo') || msg.includes('asus') || msg.includes('ideapad') || msg.includes('vivobook')) {
     const laptops = MOCK_PRODUCTS.filter((p) => p.category === 'laptop');
     return {
-      intent: 'laptop_recommendation',
-      answer: `Berikut rekomendasi laptop pengadaan CV Wahana Karya yang memenuhi kualifikasi instansi:\n\n1. **Lenovo ThinkPad L14 Gen 4** (${laptops[0]?.priceFormatted}) — Intel Core i5-1335U, 16GB RAM, sertifikasi **${laptops[0]?.tkdnStatus}**, standar militer MIL-STD-810H.\n2. **ASUS ExpertBook B1400** (${laptops[1]?.priceFormatted}) — Intel Core i3-1215U, 8GB RAM, efisien anggaran untuk administrasi & sekolah.\n\nApakah Anda ingin dibuatkan penawaran untuk jumlah unit tertentu?`,
-      sources: ['Knowledge Base CV Wahana Karya - Kategori Laptop & TKDN'],
+      intent: 'product_recommendation',
+      answer: `Pada kategori **Laptop & Notebook**, tercatat 4 produk di Product Master V8:\n1. **ASUS VIVOBOOK 14 A1404VA** (WK-007 — ${laptops[3]?.priceFormatted}, i5-1335U, 8GB/512GB, Stok 2) — *Turun Tayang (tersedia by request)*\n2. **Lenovo ideapad slim 5i** (WK-002 — ${laptops[1]?.priceFormatted}, i7-13620H, Stok 2) — *Turun Tayang (tersedia by request)*\n3. **LENOVO Ideapad Slim 5 Touchscreen** (WK-001 — ${laptops[0]?.priceFormatted}, i7-13620H, 16GB/512GB, Stok 2) — *Turun Tayang (tersedia by request)*\n4. **ASUS Gaming K16 (K3605)** (WK-005 — ${laptops[2]?.priceFormatted}, Stok 0) — *Sudah tidak diproduksi lagi (cek pengganti via PIC)*`,
+      sources: ['Product Master V8 - WK-001, WK-002, WK-005, WK-007'],
       recommendedProducts: laptops,
     };
   }
 
-  // 9. Prosedur Pengadaan, SPH, Faktur Pajak, BAST, WhatsApp PIC
+  // 9. Prosedur Pengadaan / WhatsApp PIC
   if (
     msg.includes('beli') ||
     msg.includes('pesan') ||
@@ -190,22 +179,23 @@ function generateSimulatedRagResponse(userMsg, productId) {
     msg.includes('pajak') ||
     msg.includes('kontak') ||
     msg.includes('wa') ||
-    msg.includes('dwi')
+    msg.includes('dwi') ||
+    msg.includes('pic')
   ) {
     return {
-      intent: 'procurement_sop',
-      answer: `CV Wahana Karya melayani pengadaan resmi dengan dokumen lengkap:\n• **Surat Penawaran Harga (SPH)**\n• **Faktur Pajak Resmi (PKP)** & **Berita Acara Serah Terima (BAST)**\n• Dukungan pembayaran sesuai termin instansi/korporasi.\n\nSilakan tekan tombol **WhatsApp Pak Dwi (PIC Resmi)** untuk memproses surat penawaran Anda hari ini.`,
-      sources: ['SOP Administrasi Pengadaan CV Wahana Karya'],
+      intent: 'human_consultation',
+      answer: `Untuk konfirmasi stok terkini (terutama produk berstatus *Turun Tayang* yang tetap dapat disediakan by request), penerbitan **Surat Penawaran Harga (SPH)**, dan faktur PPN 12%, silakan klik tombol **WhatsApp Pak Dwi** untuk terhubung langsung dengan PIC resmi CV Wahana Karya.`,
+      sources: ['SOP Pengadaan CV Wahana Karya'],
       recommendedProducts: [],
     };
   }
 
-  // 10. Jawaban Umum Default
+  // 10. Default
   return {
-    intent: 'general_faq',
-    answer: `Halo, saya **Asisten Cerdas CV Wahana Karya** (Mode Response Sementara). Saya dapat membantu Anda menelusuri:\n• Rekomendasi Laptop TKDN, PC Desktop, dan All-in-One\n• Perangkat Video Conference, Lensa Kamera, Printer Epson, & UPS APC\n• Pengajuan indent kategori Jaringan & Server serta penerbitan SPH, BAST, dan Faktur Pajak\n\nSilakan sebutkan perangkat atau anggaran yang sedang Anda cari!`,
-    sources: ['Knowledge Base Utama CV Wahana Karya'],
-    recommendedProducts: MOCK_PRODUCTS.slice(0, 2),
+    intent: 'greeting',
+    answer: `Halo, saya **Asisten Cerdas CV Wahana Karya** (Mode Response Sementara). Katalog saat ini memuat **11 produk Product Master V8**:\n• 4 Laptop (Lenovo IdeaPad & ASUS)\n• 3 PC AIO (Lenovo)\n• 2 Printer Epson EcoTank *(Tayang)*\n• 2 Aksesoris & Periferal (Video Conference Logitech *Tayang* & Lensa Sony)\n\nSilakan tanyakan produk, spesifikasi, atau perbandingan harga yang Anda butuhkan!`,
+    sources: ['Product Master V8 CV Wahana Karya'],
+    recommendedProducts: MOCK_PRODUCTS.filter((p) => p.statusType === 'active'),
   };
 }
 

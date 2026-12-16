@@ -94,11 +94,14 @@ CAPSTONE PROJECT/
 ## ✨ Fitur-Fitur Utama Frontend
 
 ### 1. Katalog Produk Digital Responsif
-- Menampilkan ragam perangkat pengadaan CV Wahana Karya: **Laptop Bisnis** (Lenovo ThinkPad, ASUS ExpertBook), **PC Desktop & All-in-One** (Dell OptiPlex, HP ProOne), **Printer & Scanner** (Epson EcoTank), serta **Aksesoris, Kamera & Periferal** (termasuk perangkat **Video Conference** Logitech Rally Bar Mini, **Lensa Kamera** Canon RF 24-105mm, dan **UPS** APC).
-- Kategori **Jaringan & Networking** dan **Server & Storage** tetap ditampilkan di filter katalog dengan indikator jumlah `(0)` sesuai skenario pengujian kategori kosong serta menyediakan tombol **Ajukan Indent ke Pak Dwi** via WhatsApp.
-- Filter kategori dinamis dan pengurutan (harga termurah, tertinggi, nama A-Z).
-- Fitur pencarian instan (*live search*) yang otomatis mencatat kata kunci ke *Search Logs* untuk analisis UMKM.
-- Penanda status kualifikasi **TKDN + BMP** dan status stok siap kirim.
+- Menampilkan seluruh **11 produk Product Master V8** CV Wahana Karya dengan mempertahankan status masing-masing (`Tayang`, `Tidak Tayang (Turun Tayang)` yang tetap bisa dipesan by request PIC, `Tidak Tayang (Sudah Tidak Diproduksi)`, dan `Tidak Tayang (Kurasi Ditolak)`):
+  - **Laptop & Notebook (`laptop`, 4 produk):** `WK-001`, `WK-002` (Lenovo IdeaPad), `WK-005`, `WK-007` (ASUS).
+  - **PC Desktop & AIO (`desktop`, 3 produk):** `WK-004`, `WK-006`, `WK-009` (Lenovo PC AIO).
+  - **Printer & Scanner (`printer`, 2 produk):** `WK-010`, `WK-011` (Epson EcoTank L6290 & L5290).
+  - **Aksesoris & Periferal (`accessories`, 2 produk):** `WK-003` (Video Conference Camera Logitech) & `WK-008` (Lensa Kamera Wide Sony FE 16-35mm).
+  - **Jaringan & Networking (`networking`, 0 produk)** dan **Server & Storage (`server`, 0 produk)** tetap ditampilkan di filter katalog dengan penanda jumlah `(0)` serta opsi **Ajukan Indent ke Pak Dwi** via WhatsApp.
+- Pencarian selaras aturan DS (*Aturan_Pencocokan*): mencocokkan kata kunci (AND) pada `nama_produk + merek + tipe + model` termasuk sinonim (`notebook = laptop`, `komputer/desktop = pc/aio`, `kamera = camera`), serta otomatis mencatat `results_count` ke *Search Logs*.
+- Penanda pajak **PPN 12%**, stok unit, dan tombol pratinjau/detail lengkap.
 
 ### 2. Integrasi Tombol WhatsApp PIC Resmi (Pak Dwi)
 - Sesuai Use Case CV Wahana Karya, tombol WhatsApp terintegrasi pada navbar, footer, kartu produk, dan halaman detail.
@@ -170,12 +173,13 @@ Bagian ini merupakan **Dokumen Guideline Penggunaan Produk Catalog IQ** bagi cal
    - **Panel Pengujian UI (Klik tombol `API:`):** Membuka pilihan *Black-Box QA* (`Normal`, `Simulasi Loading State`, `Simulasi Empty State`, `Simulasi Error State`) untuk memeriksa ketahanan antarmuka.
 
 ### 2. Menelusuri Katalog, Pencarian & Filter Kategori
-1. Pada halaman utama (`/`), ketik kata kunci perangkat pada kolom pencarian (contoh: `ThinkPad`, `TKDN`, `Video Conference`, atau `Lensa Kamera`).
-2. Klik pil **Kategori** di atas daftar produk untuk menyaring kategori tertentu (`Laptop & Notebook`, `PC Desktop & AIO`, `Printer & Scanner`, `Aksesoris, Kamera & Periferal`, `Jaringan & Networking`, `Server & Storage`), dan gunakan dropdown **Urutan** jika ingin mengurutkan berdasarkan harga termurah/tertinggi atau nama A–Z.
+1. Pada halaman utama (`/`), ketik kata kunci perangkat pada kolom pencarian (contoh: `laptop`, `notebook`, `desktop`, `komputer`, `kamera`, `lensa sony`, atau `printer`).
+2. Klik pil **Kategori** di atas daftar produk untuk menyaring kategori (`Laptop & Notebook`, `PC Desktop & AIO`, `Printer & Scanner`, `Aksesoris & Periferal`, `Jaringan & Networking`, `Server & Storage`), dan gunakan dropdown **Urutan** untuk mengurutkan berdasarkan harga termurah/tertinggi atau nama A–Z.
 3. **Arti Pesan & Label pada Kartu Produk:**
-   - **Badge Hijau `TKDN + BMP > 40%` / `Sertifikasi TKDN Resmi`:** Produk memenuhi kualifikasi tingkat komponen dalam negeri untuk pengadaan instansi pemerintah atau BUMN.
-   - **Lampu Hijau `Tersedia (Ready Stock)`:** Perangkat tersedia untuk pengadaan reguler.
-   - **Angka pada Pil Kategori `(0)` & Tampilan *Empty State* ("Belum Ada Produk di Kategori ..."):** Menunjukkan kategori tersebut (seperti *Jaringan & Networking* atau *Server & Storage*) belum memiliki stok tayang reguler di katalog, atau kata kunci tidak ditemukan. Anda dapat menekan **Lihat Semua Kategori** atau **Ajukan Indent ke Pak Dwi** untuk memesan produk tersebut secara khusus.
+   - **Pil Hijau `Tayang`:** Produk aktif tayang di etalase dan siap langsung dipesan (`WK-003`, `WK-010`, `WK-011`).
+   - **Pil Kuning `Turun Tayang • Cek PIC`:** Produk berstatus *Tidak Tayang (Turun Tayang)* di etalase tetapi tetap dapat disediakan sesuai permintaan pembeli dengan konfirmasi terlebih dahulu ke Pak Dwi (PIC).
+   - **Pil Merah `Kurasi Ditolak` / `Tidak Diproduksi`:** Produk berstatus kurasi ditolak atau sudah tidak diproduksi (`WK-005`, `WK-008`); silakan hubungi Pak Dwi untuk alternatif produk setara.
+   - **Angka pada Pil Kategori `(0)` & Tampilan *Empty State* ("Belum Ada Produk di Kategori ..."):** Menunjukkan kategori tersebut (*Jaringan & Networking* atau *Server & Storage*) belum memiliki produk terdaftar di katalog, atau kata kunci tidak ditemukan. Anda dapat menekan **Lihat Semua Kategori** atau **Ajukan Indent ke Pak Dwi** untuk memesan produk tersebut secara khusus.
    - **Tampilan *Error State* ("Gagal Mengambil Data Katalog"):** Muncul apabila permintaan API ke backend gagal/timeout; klik tombol **Coba Muat Ulang** untuk memanggil API kembali.
 
 ### 3. Melihat Detail Spesifikasi (KAK) & Menghubungi WhatsApp PIC
@@ -186,10 +190,10 @@ Bagian ini merupakan **Dokumen Guideline Penggunaan Produk Catalog IQ** bagi cal
 
 ### 4. Konsultasi Spesifikasi Menggunakan AI Chatbot (RAG)
 1. Buka menu **AI Consultant (RAG)** di navigasi atas (`/chatbot`) atau klik tombol melayang **AI Assistant** di pojok kanan bawah.
-2. Ketik pertanyaan Anda (contoh: *"Rekomendasi laptop kantor dengan nilai TKDN > 40%"* atau *"Perangkat Video Conference dan Lensa Kamera kantor"*) atau klik salah satu pertanyaan rekomendasi di panel kiri, lalu tekan **Kirim**.
+2. Ketik pertanyaan Anda (contoh: *"Printer Epson EcoTank L6290 dan L5290 yang sedang tayang"* atau *"Detail Video Conference Camera Logitech GROUP (WK-003)"*) atau klik salah satu pertanyaan rekomendasi di panel kiri, lalu tekan **Kirim**.
 3. **Arti Pesan, Badge, & Hasil Chatbot:**
    - **Status `Mode Response Sementara (Simulasi Lokal)` vs `Terhubung ke AI API Backend`:** Menjelaskan apakah jawaban dihasilkan oleh modul simulasi lokal atau layanan AI RAG live (FastAPI/Flask melalui Laravel).
-   - **Badge `Intent: ...`:** Menunjukkan kategori maksud pertanyaan pengguna yang dikenali sistem (mis. `laptop_recommendation`, `audiovisual_camera_inquiry`, `indent_procurement_inquiry`, `procurement_sop`).
+   - **Badge `Intent: ...`:** Menunjukkan kategori maksud pertanyaan pengguna yang dikenali sistem (mis. `product_recommendation`, `product_catalog_search`, `non_catalog_product_request`, `human_consultation`).
    - **Respons Guardrails (`Intent: out_of_scope_guardrail`):** Jika pertanyaan keluar dari konteks pengadaan komputer/IT UMKM (mis. menanyakan cuaca atau resep), chatbot akan menolak dengan sopan dan mengarahkan pengguna kembali ke topik pengadaan CV Wahana Karya.
    - **Produk Terkait & Sumber RAG:** Menampilkan referensi dokumen/katalog dasar jawaban AI beserta tautan langsung ke halaman detail produk terkait.
 

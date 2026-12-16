@@ -1,12 +1,50 @@
 /**
  * Normalizers untuk menyamakan struktur JSON dari Backend Laravel
- * (mendukung snake_case standar Eloquent/API Resource Laravel maupun camelCase)
+ * (mendukung snake_case standar Eloquent/API Resource Laravel V1 maupun camelCase)
  */
 
 export function formatRupiah(amount) {
   if (typeof amount === 'string' && amount.includes('Rp')) return amount;
   const numeric = Number(amount) || 0;
   return `Rp ${numeric.toLocaleString('id-ID')}`;
+}
+
+function inferStatusType(stockStatus, stockNum) {
+  const s = String(stockStatus || '').toLowerCase();
+  if (s.includes('kurasi ditolak')) return 'rejected';
+  if (s.includes('tidak diproduksi')) return 'discontinued';
+  if (s.includes('tidak tayang') || s.includes('turun tayang')) return 'unlisted';
+  if (s === 'tayang' || s.includes('ready')) return 'active';
+  return stockNum > 0 ? 'active' : 'unlisted';
+}
+
+export function getProductStatusStyle(product) {
+  const type = product?.statusType || inferStatusType(product?.stockStatus, product?.stock);
+  switch (type) {
+    case 'active':
+      return {
+        dotClass: 'bg-emerald-400 animate-pulse',
+        pillClass: 'bg-emerald-950/85 text-emerald-200 border-emerald-500/40',
+        badgeClass: 'bg-emerald-100/90 text-emerald-900 border-emerald-300',
+        shortLabel: 'Tayang',
+      };
+    case 'unlisted':
+      return {
+        dotClass: 'bg-amber-400',
+        pillClass: 'bg-amber-950/85 text-amber-200 border-amber-500/40',
+        badgeClass: 'bg-amber-100/90 text-amber-900 border-amber-300',
+        shortLabel: 'Turun Tayang • Cek PIC',
+      };
+    case 'discontinued':
+    case 'rejected':
+    default:
+      return {
+        dotClass: 'bg-rose-400',
+        pillClass: 'bg-slate-950/85 text-rose-200 border-rose-500/40',
+        badgeClass: 'bg-rose-100/90 text-rose-900 border-rose-300',
+        shortLabel: type === 'rejected' ? 'Kurasi Ditolak' : 'Tidak Diproduksi',
+      };
+  }
 }
 
 export function normalizeProduct(raw) {
@@ -17,18 +55,21 @@ export function normalizeProduct(raw) {
       ? raw.category.slug || raw.category.id || 'all'
       : raw.category || raw.category_slug || 'laptop';
 
-  // Map Video Conference & Lensa Kamera dari backend/DS ke 'accessories' jika belum dimapping
+  // Map Video Conference & Lensa Kamera ke kategori 'accessories'
   const normalizedSlugLower = String(rawCategorySlug).toLowerCase().trim();
-  const categorySlug =
-    ['video_conference', 'video-conference', 'camera', 'camera_lens', 'lensa_kamera'].includes(
-      normalizedSlugLower
-    )
-      ? 'accessories'
-      : rawCategorySlug;
+  const categorySlug = [
+    'video_conference',
+    'video-conference',
+    'camera',
+    'camera_lens',
+    'lensa_kamera',
+  ].includes(normalizedSlugLower)
+    ? 'accessories'
+    : rawCategorySlug;
 
   const categoryName =
     categorySlug === 'accessories' && categorySlug !== rawCategorySlug
-      ? 'Aksesoris, Kamera & Periferal'
+      ? 'Aksesoris & Periferal'
       : raw.categoryName ||
         raw.category_name ||
         (typeof raw.category === 'object' && raw.category !== null ? raw.category.name : null) ||
@@ -57,23 +98,34 @@ export function normalizeProduct(raw) {
 
   let tags = raw.tags || [];
   if (typeof tags === 'string') {
-    tags = tags.split(',').map((t) => t.trim()).filter(Boolean);
+    tags = tags
+      .split(',')
+      .map((t) => t.trim())
+      .filter(Boolean);
   }
+
+  const stockStatus =
+    raw.stockStatus ||
+    raw.stock_status ||
+    (stockNum > 0 ? 'Tayang' : 'Tidak Tayang (Cek PIC)');
 
   return {
     id: raw.id,
+    productCode: raw.productCode || raw.product_code || raw.sku || `WK-${raw.id}`,
     name: raw.name || 'Produk Tanpa Nama',
     category: categorySlug,
     categoryName,
     brand: raw.brand || 'Resmi',
-    sku: raw.sku || `WK-${raw.id}`,
+    tipe: raw.tipe || categoryName,
+    model: raw.model || '',
+    sku: raw.sku || raw.product_code || `WK-${raw.id}`,
     price: priceNum,
     priceFormatted: raw.priceFormatted || raw.price_formatted || formatRupiah(priceNum),
+    tax: raw.tax || 'PPN 12%',
     stock: stockNum,
-    stockStatus:
-      raw.stockStatus ||
-      raw.stock_status ||
-      (stockNum > 0 ? 'Tersedia (Ready Stock)' : 'Pre-Order / Indent'),
+    stockStatus,
+    statusType: raw.statusType || raw.status_type || inferStatusType(stockStatus, stockNum),
+    statusNote: raw.statusNote || raw.status_note || null,
     tkdnStatus: raw.tkdnStatus || raw.tkdn_status || null,
     image:
       raw.image ||

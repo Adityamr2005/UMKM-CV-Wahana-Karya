@@ -1,16 +1,15 @@
 /**
  * Mock Data Dashboard Analitik CV Wahana Karya
- * Sesuai Dokumen Project Plan & penyelarasan tim DS:
- * - Kategori 'networking' dan 'server' saat ini 0 produk terdaftar di katalog (ditampilkan di filter untuk kebutuhan indent & Black-Box Testing F.5).
- * - Video Conference & Lensa Kamera tergabung ke kategori 'accessories' (Aksesoris, Kamera & Periferal).
+ * Diselaraskan dengan Product Master V8 (11 Produk) & aturan DS:
+ * - laptop (4), desktop (3), printer (2), accessories (2), networking (0), server (0)
  * - Menampilkan 2 riwayat transaksi aktual + data simulasi yang dilabeli jelas.
  */
 
 export const MOCK_DASHBOARD_STATS = {
-  totalProducts: 8,
+  totalProducts: 11,
   activeCategories: 6,
   totalInquiriesThisMonth: 126,
-  totalSearchQueries: 412,
+  totalSearchQueries: 50,
   actualOrdersCount: 2,
   simulatedOrdersCount: 3,
   conversionRate: '30.5%',
@@ -20,30 +19,30 @@ export const MOCK_WEEKLY_TRENDS = [
   {
     period: 'Minggu 1',
     dateRange: '20 - 26 Nov',
-    searches: 74,
-    inquiries: 19,
-    chatbotSessions: 28,
+    searches: 10,
+    inquiries: 4,
+    chatbotSessions: 8,
   },
   {
     period: 'Minggu 2',
     dateRange: '27 Nov - 3 Des',
-    searches: 98,
-    inquiries: 27,
-    chatbotSessions: 42,
+    searches: 14,
+    inquiries: 6,
+    chatbotSessions: 12,
   },
   {
     period: 'Minggu 3',
     dateRange: '4 - 10 Des',
-    searches: 118,
-    inquiries: 36,
-    chatbotSessions: 55,
+    searches: 16,
+    inquiries: 8,
+    chatbotSessions: 15,
   },
   {
     period: 'Minggu 4',
     dateRange: '11 - 17 Des',
-    searches: 122,
-    inquiries: 44,
-    chatbotSessions: 68,
+    searches: 10,
+    inquiries: 5,
+    chatbotSessions: 11,
   },
 ];
 
@@ -55,7 +54,7 @@ export const MOCK_ORDERS = [
     clientName: 'Dinas Kominfo & Persandian Daerah',
     clientType: 'Instansi Pemerintah',
     orderDate: '2026-10-14',
-    itemSummary: 'Pengadaan 10 Unit Lenovo ThinkPad L14 + 2 Unit Printer Epson EcoTank',
+    itemSummary: 'Pengadaan Laptop Lenovo IdeaPad Slim 5 + Printer Epson EcoTank L6290',
     totalAmount: 154800000,
     status: 'Selesai (Terkirim & BAST)',
     isSimulation: false,
@@ -67,7 +66,7 @@ export const MOCK_ORDERS = [
     clientName: 'PT. Sarana Mandiri Logistik',
     clientType: 'Swasta / Korporasi',
     orderDate: '2026-11-03',
-    itemSummary: 'Pengadaan 4 Unit Dell OptiPlex 7010 + 1 Unit Logitech Rally Bar Mini',
+    itemSummary: 'Pengadaan PC Lenovo AIO + Video Conference Camera Logitech GROUP',
     totalAmount: 86400000,
     status: 'Selesai (Lunas)',
     isSimulation: false,
@@ -81,8 +80,8 @@ export const MOCK_ORDERS = [
     clientName: 'SMK Negeri 1 Bidang Teknologi [Simulasi]',
     clientType: 'Pendidikan',
     orderDate: '2026-11-12',
-    itemSummary: 'Pengadaan Laboratorium 15 Unit ASUS ExpertBook B1400',
-    totalAmount: 168000000,
+    itemSummary: 'Pengadaan Laboratorium 4 Unit ASUS Vivobook 14 A1404VA (WK-007)',
+    totalAmount: 70152000,
     status: 'Dalam Proses Penawaran',
     isSimulation: true,
     label: 'Data Simulasi (Sintetis)',
@@ -93,8 +92,8 @@ export const MOCK_ORDERS = [
     clientName: 'Kantor Notaris & PPAT Hendra, S.H. [Simulasi]',
     clientType: 'Perkantoran Swasta',
     orderDate: '2026-11-18',
-    itemSummary: '2 Unit HP ProOne 240 G10 AIO + 2 Unit UPS APC 1200VA',
-    totalAmount: 29500000,
+    itemSummary: '2 Unit PC Lenovo AIO A100 (WK-009) + 1 Unit Epson EcoTank L5290 (WK-011)',
+    totalAmount: 33645210,
     status: 'Siap Dikirim',
     isSimulation: true,
     label: 'Data Simulasi (Sintetis)',
@@ -105,8 +104,8 @@ export const MOCK_ORDERS = [
     clientName: 'Bagian Humas & Protokol Daerah [Simulasi]',
     clientType: 'Instansi Pemerintah',
     orderDate: '2026-11-22',
-    itemSummary: '1 Unit Lensa Canon RF 24-105mm L-Series + 1 Unit Video Conference Logitech',
-    totalAmount: 35300000,
+    itemSummary: '1 Unit Video Conference Camera Logitech GROUP (WK-003)',
+    totalAmount: 21295350,
     status: 'Tahap Verifikasi BAST',
     isSimulation: true,
     label: 'Data Simulasi (Sintetis)',
@@ -114,19 +113,19 @@ export const MOCK_ORDERS = [
 ];
 
 export const MOCK_CATEGORY_DISTRIBUTION = [
-  { name: 'Aksesoris, Kamera & Periferal', count: 3, percentage: 38, color: '#0891b2' },
-  { name: 'Laptop & Notebook', count: 2, percentage: 25, color: '#2563eb' },
-  { name: 'PC Desktop & AIO', count: 2, percentage: 25, color: '#4f46e5' },
-  { name: 'Printer & Scanner', count: 1, percentage: 12, color: '#059669' },
+  { name: 'Laptop & Notebook', count: 4, percentage: 36, color: '#2563eb' },
+  { name: 'PC Desktop & AIO', count: 3, percentage: 27, color: '#4f46e5' },
+  { name: 'Printer & Scanner', count: 2, percentage: 18, color: '#059669' },
+  { name: 'Aksesoris & Periferal', count: 2, percentage: 18, color: '#0891b2' },
   { name: 'Jaringan & Networking', count: 0, percentage: 0, color: '#d97706' },
   { name: 'Server & Storage', count: 0, percentage: 0, color: '#64748b' },
 ];
 
 export const MOCK_TRENDING_SEARCHES = [
-  { keyword: 'laptop i5 tkdn', count: 87, trend: '+24%' },
-  { keyword: 'video conference ruang rapat', count: 68, trend: '+21%' },
-  { keyword: 'pc all in one kantor', count: 64, trend: '+18%' },
-  { keyword: 'printer epson ecotank', count: 52, trend: '+12%' },
-  { keyword: 'lensa kamera dokumentasi', count: 44, trend: '+16%' },
-  { keyword: 'switch mikrotik / server nas', count: 29, trend: '+9%' },
+  { keyword: 'laptop / notebook', count: 8, trend: '4 hasil/cari' },
+  { keyword: 'desktop / komputer', count: 6, trend: '3 hasil/cari' },
+  { keyword: 'kamera', count: 4, trend: '2 hasil/cari' },
+  { keyword: 'printer', count: 4, trend: '2 hasil/cari' },
+  { keyword: 'router / switch (networking)', count: 4, trend: '0 hasil (indent)' },
+  { keyword: 'server / server rack', count: 4, trend: '0 hasil (indent)' },
 ];

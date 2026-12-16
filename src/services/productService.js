@@ -1,6 +1,7 @@
 import apiClient, { USE_MOCK_FALLBACK } from './api';
 import { MOCK_PRODUCTS, CATEGORIES } from '../data/mockProducts';
 import { normalizeProduct, normalizeCategory } from './normalizers';
+import { matchesProductSearch } from './searchMatcher';
 
 export const productService = {
   /**
@@ -36,15 +37,7 @@ export const productService = {
         }
 
         if (search && search.trim() !== '') {
-          const q = search.toLowerCase().trim();
-          results = results.filter(
-            (p) =>
-              p.name.toLowerCase().includes(q) ||
-              p.brand.toLowerCase().includes(q) ||
-              p.sku.toLowerCase().includes(q) ||
-              p.shortDesc.toLowerCase().includes(q) ||
-              p.tags.some((tag) => tag.toLowerCase().includes(q))
-          );
+          results = results.filter((p) => matchesProductSearch(p, search));
         }
 
         if (sortBy === 'price_asc') {
@@ -67,7 +60,7 @@ export const productService = {
   },
 
   /**
-   * Mengambil detail satu produk berdasarkan ID dari API Laravel
+   * Mengambil detail satu produk berdasarkan ID atau product_code (WK-001..WK-011)
    * Endpoint: GET /api/products/{id}
    */
   async getProductById(id) {
@@ -83,7 +76,11 @@ export const productService = {
       return { success: true, data: normalized, isMock: false };
     } catch (error) {
       if (USE_MOCK_FALLBACK) {
-        const product = MOCK_PRODUCTS.find((p) => String(p.id) === String(id));
+        const product = MOCK_PRODUCTS.find(
+          (p) =>
+            String(p.id) === String(id) ||
+            String(p.productCode).toLowerCase() === String(id).toLowerCase()
+        );
         if (product) {
           return { success: true, data: product, isMock: true };
         }

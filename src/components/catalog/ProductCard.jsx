@@ -8,8 +8,11 @@ import {
   Eye,
 } from 'lucide-react';
 import WhatsAppButton from '../common/WhatsAppButton';
+import { getProductStatusStyle } from '../../services/normalizers';
 
 export default function ProductCard({ product, onQuickView = null }) {
+  const statusStyle = getProductStatusStyle(product);
+
   return (
     <div className="group bg-white rounded-2xl border border-slate-200 hover:border-blue-500/60 shadow-xs hover:shadow-xl hover:-translate-y-1 transition-all duration-300 flex flex-col overflow-hidden">
       {/* Gambar & Overlay Badges */}
@@ -53,9 +56,12 @@ export default function ProductCard({ product, onQuickView = null }) {
 
         {/* Stock Status Indicator Pill */}
         <div className="absolute bottom-3 left-3">
-          <span className="inline-flex items-center gap-1.5 px-2 py-0.5 rounded-full text-[10px] font-semibold bg-slate-950/80 text-white backdrop-blur-md border border-white/10">
-            <span className="w-1.5 h-1.5 rounded-full bg-emerald-400 animate-pulse"></span>
-            {product.stockStatus}
+          <span
+            className={`inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-[10px] font-semibold backdrop-blur-md border ${statusStyle.pillClass}`}
+            title={product.stockStatus}
+          >
+            <span className={`w-1.5 h-1.5 rounded-full ${statusStyle.dotClass}`}></span>
+            {statusStyle.shortLabel}
           </span>
         </div>
       </div>
@@ -112,13 +118,15 @@ export default function ProductCard({ product, onQuickView = null }) {
         <div className="pt-3 border-t border-slate-100 space-y-3">
           <div>
             <span className="block text-[10px] uppercase font-bold text-slate-400 tracking-wider">
-              Estimasi Pengadaan (HPS)
+              Harga Katalog ({product.tax || 'PPN 12%'})
             </span>
             <div className="flex items-baseline justify-between mt-0.5">
               <span className="text-lg font-black text-slate-950">
                 {product.priceFormatted}
               </span>
-              <span className="text-[11px] text-slate-400">/ unit</span>
+              <span className="text-[11px] text-slate-500 font-medium">
+                Stok: {product.stock} unit
+              </span>
             </div>
           </div>
 

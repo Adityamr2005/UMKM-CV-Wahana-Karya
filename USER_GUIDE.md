@@ -24,14 +24,16 @@ Dokumen ini menjelaskan langkah demi langkah cara menggunakan setiap fitur utama
 
 ### Langkah Penggunaan
 1. Buka halaman utama (**Katalog Pengadaan** `/`).
-2. Ketik kata kunci pada kotak pencarian di bagian Hero (contoh: `ThinkPad`, `TKDN`, `Video Conference`, `Lensa Kamera`, atau `Printer`).
-3. Klik salah satu pil **Kategori** (`Semua Kategori`, `Laptop & Notebook`, `PC Desktop & AIO`, `Printer & Scanner`, `Aksesoris, Kamera & Periferal`, `Jaringan & Networking`, `Server & Storage`).
+2. Ketik kata kunci pada kotak pencarian di bagian Hero (contoh: `laptop`, `notebook`, `desktop`, `komputer`, `kamera`, `lensa sony`, atau `printer`).
+3. Klik salah satu pil **Kategori** (`Semua Kategori`, `Laptop & Notebook`, `PC Desktop & AIO`, `Printer & Scanner`, `Aksesoris & Periferal`, `Jaringan & Networking`, `Server & Storage`).
 4. Gunakan menu dropdown **Urutan** untuk mengurutkan hasil berdasarkan *Urutan Standar*, *Harga: Termurah*, *Harga: Tertinggi*, atau *Nama (A - Z)*.
 
 ### Arti Pesan, Badge & Hasil yang Muncul
-- **Angka pada Pil Kategori (contoh: `Aksesoris, Kamera & Periferal 3`, `Jaringan & Networking 0`):** Menampilkan jumlah produk aktif di masing-masing kategori. Perangkat **Video Conference** dan **Lensa Kamera** dikelompokkan ke dalam kategori **Aksesoris, Kamera & Periferal**.
-- **Badge Hijau `TKDN + BMP > 40%` / `Sertifikasi TKDN Resmi`:** Menunjukkan perangkat memenuhi persyaratan TKDN untuk pengadaan instansi pemerintahan dan BUMN.
-- **Tampilan *Empty State* ("Belum Ada Produk di Kategori ..."):** Muncul saat pengguna memilih kategori dengan stok tayang `0` (seperti *Jaringan & Networking* dan *Server & Storage*) atau ketika kata kunci pencarian tidak menemukan produk yang cocok. Klik **Lihat Semua Kategori** untuk kembali atau **Ajukan Indent ke Pak Dwi** untuk memesan barang khusus.
+- **Angka pada Pil Kategori (contoh: `Laptop & Notebook 4`, `PC Desktop & AIO 3`, `Printer & Scanner 2`, `Aksesoris & Periferal 2`, `Jaringan & Networking 0`):** Menampilkan jumlah produk pada masing-masing kategori (total 11 produk Product Master V8). Perangkat **Video Conference** dan **Lensa Kamera** dikelompokkan ke dalam kategori **Aksesoris & Periferal**.
+- **Pil Hijau `Tayang`:** Produk aktif tayang di etalase (`WK-003`, `WK-010`, `WK-011`) dan siap langsung dipesan.
+- **Pil Kuning `Turun Tayang • Cek PIC`:** Produk berstatus *Tidak Tayang (Turun Tayang)* di etalase tetapi tetap dapat disediakan sesuai permintaan pembeli dengan konfirmasi ke Pak Dwi (PIC).
+- **Pil Merah `Kurasi Ditolak` / `Tidak Diproduksi`:** Produk berstatus kurasi ditolak atau tidak diproduksi lagi (`WK-005`, `WK-008`); silakan hubungi Pak Dwi untuk rekomendasi alternatif terkini.
+- **Tampilan *Empty State* ("Belum Ada Produk di Kategori ..."):** Muncul saat pengguna memilih kategori dengan stok `0` (seperti *Jaringan & Networking* dan *Server & Storage*) atau ketika kata kunci pencarian tidak menemukan produk yang cocok. Klik **Lihat Semua Kategori** untuk kembali atau **Ajukan Indent ke Pak Dwi** untuk memesan barang khusus.
 - **Tampilan *Error State* ("Gagal Mengambil Data Katalog"):** Muncul jika permintaan ke API Laravel gagal/timeout. Klik **Coba Muat Ulang** atau hubungi PIC lewat WhatsApp.
 
 ---
@@ -57,7 +59,7 @@ Dokumen ini menjelaskan langkah demi langkah cara menggunakan setiap fitur utama
 
 ### Arti Pesan & Label Chatbot
 - **Badge `Mode Response Sementara (Simulasi Lokal)` vs `Terhubung ke AI API Backend`:** Menandakan apakah jawaban AI berasal dari modul simulasi lokal frontend atau terhubung langsung ke layanan RAG AI (FastAPI/Flask).
-- **Badge `Intent: ...`:** Menunjukkan klasifikasi maksud pertanyaan pengguna oleh sistem (misalnya `laptop_recommendation`, `audiovisual_camera_inquiry`, `indent_procurement_inquiry`, `procurement_sop`).
+- **Badge `Intent: ...`:** Menunjukkan klasifikasi maksud pertanyaan pengguna oleh sistem (misalnya `product_recommendation`, `product_catalog_search`, `non_catalog_product_request`, `human_consultation`).
 - **Pesan Penolakan Sopan (`Intent: out_of_scope_guardrail`):** Jika pengguna mengajukan pertanyaan di luar topik pengadaan IT (misalnya tentang cuaca atau resep masakan), fitur *Guardrails* membatasi jawaban dan mengarahkan pengguna kembali ke katalog CV Wahana Karya.
 - **Kartu Produk Terkait & `Sumber RAG`:** Menunjukkan sumber Knowledge Base yang dijadikan referensi AI serta tautan cepat menuju halaman detail produk yang direkomendasikan.
 

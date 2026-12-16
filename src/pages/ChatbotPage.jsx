@@ -133,24 +133,24 @@ export default function ChatbotPage() {
 
   const sampleCategories = [
     {
-      title: 'Kebutuhan Laptop & TKDN',
+      title: 'Laptop & PC AIO (Product Master V8)',
       prompts: [
-        'Rekomendasi laptop kantor dengan nilai TKDN > 40%',
-        'Apa keunggulan Lenovo ThinkPad L14 Gen 4 untuk instansi?',
+        'Rekomendasi laptop Lenovo atau ASUS yang ada di katalog',
+        'Spesifikasi LENOVO Ideapad Slim 5 (WK-001) dan PC AIO A100',
       ],
     },
     {
-      title: 'PC Desktop, Video Conference & Indent',
+      title: 'Printer, Video Conference & Indent',
       prompts: [
-        'PC All-in-One hemat ruang untuk meja resepsionis',
-        'Rekomendasi perangkat Video Conference dan Lensa Kamera kantor',
-        'Apakah bisa pengadaan indent Switch Jaringan atau Server NAS?',
+        'Printer Epson EcoTank L6290 dan L5290 yang sedang tayang',
+        'Detail Video Conference Camera Logitech GROUP (WK-003)',
+        'Apakah bisa pengadaan indent Switch Jaringan atau Server?',
       ],
     },
     {
       title: 'Prosedur Resmi & Uji Guardrails',
       prompts: [
-        'Bagaimana alur penerbitan Surat Penawaran Harga (SPH)?',
+        'Bagaimana alur konfirmasi stok dan penerbitan SPH via Pak Dwi?',
         'Bagaimana cuaca dan resep masakan hari ini? (Uji Guardrails)',
       ],
     },

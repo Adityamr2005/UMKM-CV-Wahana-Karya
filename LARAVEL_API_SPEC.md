@@ -81,11 +81,11 @@ Pastikan pada Laravel Anda telah mengaktifkan CORS pada `config/cors.php`:
 {
   "success": true,
   "data": [
-    { "id": "all", "name": "Semua Kategori", "products_count": 8 },
-    { "id": "laptop", "name": "Laptop & Notebook", "products_count": 2 },
-    { "id": "desktop", "name": "PC Desktop & AIO", "products_count": 2 },
-    { "id": "printer", "name": "Printer & Scanner", "products_count": 1 },
-    { "id": "accessories", "name": "Aksesoris, Kamera & Periferal", "products_count": 3 },
+    { "id": "all", "name": "Semua Kategori", "products_count": 11 },
+    { "id": "laptop", "name": "Laptop & Notebook", "products_count": 4 },
+    { "id": "desktop", "name": "PC Desktop & AIO", "products_count": 3 },
+    { "id": "printer", "name": "Printer & Scanner", "products_count": 2 },
+    { "id": "accessories", "name": "Aksesoris & Periferal", "products_count": 2 },
     { "id": "networking", "name": "Jaringan & Networking", "products_count": 0 },
     { "id": "server", "name": "Server & Storage", "products_count": 0 }
   ]
@@ -95,25 +95,24 @@ Pastikan pada Laravel Anda telah mengaktifkan CORS pada `config/cors.php`:
 ---
 
 ### 3. AI Chatbot (RAG & Intent)
-Frontend mengirimkan pertanyaan ke Laravel, lalu Laravel meneruskannya ke AI Service (Flask / FastAPI):
+Frontend memanggil endpoint Laravel V1 (`POST /api/v1/chatbot/ask`), lalu Laravel meneruskannya ke AI Service (FastAPI `POST /chat`):
 - **Method:** `POST`
-- **URL:** `/api/chat/ask`
+- **URL:** `/api/v1/chatbot/ask`
 - **Request Body:**
 ```json
 {
-  "message": "Apakah laptop Lenovo ThinkPad memiliki sertifikasi TKDN?",
-  "context_product_id": 1,
-  "history": []
+  "text": "Apakah ada Video Conference Logitech atau printer Epson yang tayang?",
+  "session_id": "optional-session-id"
 }
 ```
 - **Response JSON:**
 ```json
 {
-  "success": true,
-  "answer": "Produk Lenovo ThinkPad L14 Gen 4 memiliki sertifikasi TKDN + BMP > 40%...",
-  "intent": "tkdn_inquiry",
-  "sources": ["Katalog CV Wahana Karya - LNV-TP-L14-G4"],
-  "recommended_products": []
+  "status": "success",
+  "data": {
+    "reply": "Untuk kebutuhan Video Conference tersedia Video Conference Camera Logitech (WK-003)...",
+    "product_id": "WK-003"
+  }
 }
 ```
 
