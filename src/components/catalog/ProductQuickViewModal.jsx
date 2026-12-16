@@ -11,7 +11,7 @@ import {
   Building2,
 } from 'lucide-react';
 import WhatsAppButton from '../common/WhatsAppButton';
-import { formatRupiah } from '../../services/normalizers';
+import { formatRupiah, getProductStatusStyle } from '../../services/normalizers';
 
 /**
  * Komponen Modal Detail Produk (Quick View) pada alur katalog
@@ -32,6 +32,7 @@ export default function ProductQuickViewModal({ product, isOpen, onClose }) {
   if (!isOpen || !product) return null;
 
   const totalEstimate = formatRupiah((product.price || 0) * quantity);
+  const statusStyle = getProductStatusStyle(product);
 
   return (
     <div
@@ -102,15 +103,22 @@ export default function ProductQuickViewModal({ product, isOpen, onClose }) {
               <div className="flex flex-wrap items-center justify-between gap-3 p-3.5 rounded-2xl bg-slate-50 border border-slate-200">
                 <div>
                   <span className="block text-[10px] font-bold uppercase text-slate-400">
-                    Estimasi Harga Satuan (HPS)
+                    Harga Katalog ({product.tax || 'PPN 12%'})
                   </span>
                   <span className="text-xl font-black text-blue-700">{product.priceFormatted}</span>
                 </div>
-                <span className="inline-flex items-center gap-1.5 text-xs font-bold text-emerald-700 bg-emerald-100 px-2.5 py-1 rounded-lg">
+                <span
+                  className={`inline-flex items-center gap-1.5 text-xs font-bold px-2.5 py-1 rounded-lg border ${statusStyle.badgeClass}`}
+                >
                   <CheckCircle2 className="w-3.5 h-3.5" />
-                  Stok: {product.stock} Unit
+                  {product.stockStatus} ({product.stock} Unit)
                 </span>
               </div>
+              {product.statusNote && (
+                <p className="text-[11px] text-slate-600 bg-slate-100 px-3 py-2 rounded-xl border border-slate-200">
+                  {product.statusNote}
+                </p>
+              )}
 
               {/* Quantity Calculator for Procurement */}
               <div className="flex items-center justify-between gap-4 p-3.5 rounded-2xl bg-white border border-slate-200">

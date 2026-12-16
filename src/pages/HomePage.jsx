@@ -1,4 +1,4 @@
-import React, { useState, useEffect, useCallback, useRef } from 'react';
+import React, { useState, useEffect, useCallback, useRef, useMemo } from 'react';
 import {
   Bot,
   Search,
@@ -22,6 +22,7 @@ export default function HomePage() {
   const { qaViewMode, setQaViewMode, addLocalSearchLog, backendStatus } = useAppState();
 
   const [products, setProducts] = useState([]);
+  const [categoryCounts, setCategoryCounts] = useState(null);
   const [categories, setCategories] = useState([
     { id: 'all', name: 'Semua Kategori' },
   ]);
@@ -86,8 +87,18 @@ export default function HomePage() {
         ]);
 
         if (active) {
+          const allList = prodRes.data || [];
+          const countsMap = allList.reduce(
+            (acc, item) => {
+              const key = item.category;
+              acc[key] = (acc[key] || 0) + 1;
+              return acc;
+            },
+            { all: allList.length }
+          );
+          setCategoryCounts(countsMap);
           setCategories(catRes.data || [{ id: 'all', name: 'Semua Kategori' }]);
-          setProducts(prodRes.data || []);
+          setProducts(allList);
           setIsMockData(Boolean(prodRes.isMock));
         }
       } catch (err) {
@@ -124,6 +135,23 @@ export default function HomePage() {
     return () => clearTimeout(timer);
   }, [searchQuery, selectedCategory, sortBy, fetchProducts]);
 
+  const categoriesWithCounts = useMemo(() => {
+    return categories.map((cat) => ({
+      ...cat,
+      count:
+        typeof cat.count === 'number'
+          ? cat.count
+          : categoryCounts
+            ? categoryCounts[cat.id] ?? 0
+            : undefined,
+    }));
+  }, [categories, categoryCounts]);
+
+  const activeCategoryName = useMemo(() => {
+    const found = categories.find((c) => c.id === selectedCategory);
+    return found ? found.name : selectedCategory;
+  }, [categories, selectedCategory]);
+
   const handleResetFilters = () => {
     setSearchQuery('');
     setSelectedCategory('all');
@@ -133,7 +161,7 @@ export default function HomePage() {
     }
   };
 
-  const brandPartners = ['Lenovo', 'ASUS', 'Dell', 'HP', 'Epson', 'MikroTik', 'Synology', 'Schneider APC'];
+  const brandPartners = ['Lenovo', 'ASUS', 'Epson', 'Logitech', 'Sony'];
 
   const showLoading = loading || qaViewMode === 'loading';
   const showError = !showLoading && (qaViewMode === 'error' || Boolean(error));
@@ -162,7 +190,7 @@ export default function HomePage() {
             </h1>
 
             <p className="text-base sm:text-lg text-slate-300 leading-relaxed font-normal">
-              Akses cepat spesifikasi resmi laptop ber-TKDN, PC desktop kantor, server jaringan, hingga printer multifungsi. Dilengkapi asisten <strong className="text-white">AI Chatbot (RAG)</strong> dan tombol langsung ke PIC resmi (Pak Dwi) untuk penerbitan Surat Penawaran Harga (SPH).
+              Akses cepat spesifikasi resmi laptop bisnis, PC All-in-One, printer multifungsi, hingga perangkat video conference. Dilengkapi asisten <strong className="text-white">AI Chatbot (RAG)</strong> dan tombol langsung ke PIC resmi (Pak Dwi) untuk konfirmasi stok dan penerbitan Surat Penawaran Harga (SPH).
             </p>
 
             {/* Interactive Search Bar in Hero */}
@@ -171,19 +199,19 @@ export default function HomePage() {
                 value={searchQuery}
                 onChange={setSearchQuery}
                 onClear={() => setSearchQuery('')}
-                placeholder="Cari laptop TKDN, ThinkPad, Core i5, Switch 24 port, printer epson..."
+                placeholder="Cari Lenovo IdeaPad, ASUS Vivobook, PC AIO, Video Conference, Lensa Sony, Epson..."
               />
             </div>
 
             {/* Quick Metrics & Pillars */}
             <div className="pt-4 grid grid-cols-2 sm:grid-cols-4 gap-3 text-xs text-slate-300">
               <div className="p-3 rounded-xl bg-white/5 border border-white/10 backdrop-blur-sm">
-                <span className="block font-black text-lg text-emerald-400">&gt; 40%</span>
-                <span className="text-slate-400 text-[11px]">Kualifikasi TKDN Resmi</span>
+                <span className="block font-black text-lg text-emerald-400">11 Produk</span>
+                <span className="text-slate-400 text-[11px]">Katalog Master V8</span>
               </div>
               <div className="p-3 rounded-xl bg-white/5 border border-white/10 backdrop-blur-sm">
-                <span className="block font-black text-lg text-blue-400">100%</span>
-                <span className="text-slate-400 text-[11px]">Garansi Distributor Resmi</span>
+                <span className="block font-black text-lg text-blue-400">PPN 12%</span>
+                <span className="text-slate-400 text-[11px]">Harga Resmi Katalog</span>
               </div>
               <div className="p-3 rounded-xl bg-white/5 border border-white/10 backdrop-blur-sm">
                 <span className="block font-black text-lg text-indigo-400">AI RAG</span>
@@ -253,7 +281,7 @@ export default function HomePage() {
           </div>
 
           <CategoryFilter
-            categories={categories}
+            categories={categoriesWithCounts}
             selectedCategory={selectedCategory}
             onSelectCategory={setSelectedCategory}
             sortBy={sortBy}
@@ -284,20 +312,24 @@ export default function HomePage() {
         ) : showEmpty ? (
           <EmptyState
             icon={Search}
-            title="Produk Tidak Ditemukan"
+            title={
+              !searchQuery && selectedCategory !== 'all'
+                ? `Belum Ada Produk di Kategori "${activeCategoryName}"`
+                : 'Produk Tidak Ditemukan'
+            }
             description={
               searchQuery
-                ? `Tidak ada produk yang cocok dengan kata kunci "${searchQuery}" pada kategori ini.`
-                : 'Belum ada produk yang tersedia untuk filter kategori yang dipilih.'
+                ? `Tidak ada produk yang cocok dengan kata kunci "${searchQuery}" pada kategori ${activeCategoryName}.`
+                : `Saat ini kategori ${activeCategoryName} masih memiliki 0 produk terdaftar di katalog. Untuk pengadaan khusus atau pemesanan indent, silakan hubungi Pak Dwi (PIC CV Wahana Karya).`
             }
-            actionLabel="Reset Filter & Pencarian"
+            actionLabel="Lihat Semua Kategori"
             onAction={handleResetFilters}
             secondaryAction={
               <WhatsAppButton
-                customText={`Halo Pak Dwi (PIC CV Wahana Karya), apakah ada stok pengadaan untuk kebutuhan: "${searchQuery || selectedCategory}"?`}
+                customText={`Halo Pak Dwi (PIC CV Wahana Karya), saya ingin menanyakan ketersediaan / indent pengadaan untuk kategori ${activeCategoryName}${searchQuery ? ` (${searchQuery})` : ''}.`}
                 size="sm"
               >
-                Tanyakan ke Pak Dwi
+                Ajukan Indent ke Pak Dwi
               </WhatsAppButton>
             }
           />

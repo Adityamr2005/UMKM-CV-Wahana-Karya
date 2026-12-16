@@ -1,67 +1,67 @@
 /**
  * Mock Data Pencatatan Search Logs
- * Berfungsi untuk analisis pencarian pengguna di katalog CV Wahana Karya
+ * Diselaraskan dengan simulasi Search_Log_ResultsCount (Aturan_Pencocokan tim DS - 11 Produk V8)
  */
 
 export const MOCK_SEARCH_LOGS = [
   {
-    id: 1,
-    query: 'laptop lenovo tkdn i5',
-    categoryFilter: 'laptop',
-    resultsCount: 1,
+    id: 'SRC0001',
+    query: 'laptop',
+    categoryFilter: 'all',
+    resultsCount: 4,
     ipAddress: '180.252.12.***',
-    device: 'Desktop (Chrome/Windows)',
-    timestamp: '2026-11-25 14:12:05',
-    convertedToInquiry: true
+    device: 'Mobile',
+    timestamp: '2026-12-01 09:00',
+    convertedToInquiry: true,
   },
   {
-    id: 2,
-    query: 'printer scan wifi epson',
-    categoryFilter: 'printer',
-    resultsCount: 1,
+    id: 'SRC0002',
+    query: 'kamera',
+    categoryFilter: 'accessories',
+    resultsCount: 2,
     ipAddress: '36.72.84.***',
-    device: 'Mobile (Android/Chrome)',
-    timestamp: '2026-11-25 13:48:22',
-    convertedToInquiry: false
+    device: 'Desktop',
+    timestamp: '2026-12-01 11:07',
+    convertedToInquiry: true,
   },
   {
-    id: 3,
-    query: 'pc desktop dell optiplex',
-    categoryFilter: 'desktop',
-    resultsCount: 1,
-    ipAddress: '114.122.9.***',
-    device: 'Desktop (Edge/Windows)',
-    timestamp: '2026-11-25 12:20:11',
-    convertedToInquiry: true
-  },
-  {
-    id: 4,
-    query: 'switch cisco 48 port',
+    id: 'SRC0003',
+    query: 'router',
     categoryFilter: 'networking',
     resultsCount: 0,
     ipAddress: '182.1.203.***',
-    device: 'Desktop (Chrome/Windows)',
-    timestamp: '2026-11-25 11:05:40',
-    convertedToInquiry: false
+    device: 'Tablet',
+    timestamp: '2026-12-01 13:14',
+    convertedToInquiry: false,
   },
   {
-    id: 5,
-    query: 'synology nas ds923+',
-    categoryFilter: 'server',
-    resultsCount: 1,
-    ipAddress: '202.67.43.***',
-    device: 'Mobile (iOS/Safari)',
-    timestamp: '2026-11-25 09:33:18',
-    convertedToInquiry: true
+    id: 'SRC0005',
+    query: 'desktop',
+    categoryFilter: 'desktop',
+    resultsCount: 3,
+    ipAddress: '114.122.9.***',
+    device: 'Desktop',
+    timestamp: '2026-12-01 17:28',
+    convertedToInquiry: true,
   },
   {
-    id: 6,
-    query: 'ups apc 1200va',
+    id: 'SRC0011',
+    query: 'lensa sony',
     categoryFilter: 'accessories',
     resultsCount: 1,
+    ipAddress: '202.67.43.***',
+    device: 'Desktop',
+    timestamp: '2026-12-03 09:10',
+    convertedToInquiry: false,
+  },
+  {
+    id: 'SRC0012',
+    query: 'printer',
+    categoryFilter: 'printer',
+    resultsCount: 2,
     ipAddress: '180.244.7.***',
-    device: 'Desktop (Chrome/Windows)',
-    timestamp: '2026-11-24 16:50:29',
-    convertedToInquiry: false
-  }
+    device: 'Tablet',
+    timestamp: '2026-12-03 11:17',
+    convertedToInquiry: true,
+  },
 ];
