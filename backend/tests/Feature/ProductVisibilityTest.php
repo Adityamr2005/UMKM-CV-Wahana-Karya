@@ -168,6 +168,12 @@ class ProductVisibilityTest extends TestCase
         $this->assertContains('WK-003', $codes);
         $this->assertNotContains('WK-005', $codes);
         $this->assertNotContains('WK-008', $codes);
+
+        foreach (['WK-005', 'WK-006', 'WK-008'] as $code) {
+            $id = Product::query()->where('product_code', $code)->value('id');
+            $this->getJson('/api/v1/products/'.$id)->assertNotFound();
+            $this->getJson('/api/products/'.$id)->assertNotFound();
+        }
     }
 
     private function configureDataset(array $availability): void

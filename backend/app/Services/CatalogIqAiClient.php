@@ -9,6 +9,8 @@ use Illuminate\Support\Facades\Http;
 
 class CatalogIqAiClient
 {
+    public function __construct(private readonly ProductCatalogService $catalog) {}
+
     /** @return array{reply: string, product_id: ?string} */
     public function ask(string $text): array
     {
@@ -43,6 +45,10 @@ class CatalogIqAiClient
         }
 
         if (! $response->successful()) {
+            if ($response->status() === 504) {
+                throw CatalogIqAiException::timeout();
+            }
+
             throw CatalogIqAiException::unavailable();
         }
 
@@ -67,8 +73,9 @@ class CatalogIqAiClient
             }
 
             // Jangan menampilkan tautan produk bila FastAPI menyatakan respons diblokir guardrail.
-            if (! $payload['guardrail_blocked']) {
-                $productId = $first['product_id'];
+            if (! $payload['guardrail_blocked'] && ! $payload['escalate_to_pic']) {
+                $candidate = trim($first['product_id']);
+                $productId = $this->catalog->findPublicByCode($candidate)?->product_code;
             }
         }
 

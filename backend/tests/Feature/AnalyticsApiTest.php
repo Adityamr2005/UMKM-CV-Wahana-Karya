@@ -190,6 +190,28 @@ class AnalyticsApiTest extends TestCase
         $response->assertJsonStructure(['data' => [['id', 'query', 'category_filter', 'results_count', 'created_at']]]);
     }
 
+    public function test_search_history_uses_wib_midnight_and_an_exclusive_end_boundary(): void
+    {
+        $this->searchLog('before WIB midnight', 'all', 0, '2026-12-08 16:59:59');
+        $this->searchLog('at WIB midnight', 'all', 0, '2026-12-08 17:00:00');
+        $this->searchLog('before next midnight', 'all', 0, '2026-12-09 16:59:59');
+        $this->searchLog('at next midnight', 'all', 0, '2026-12-09 17:00:00');
+
+        $queries = $this->staffRequest()->getJson(
+            '/api/v1/analytics/search-logs?date_from=2026-12-09&date_to=2026-12-09'
+        )->assertOk()->json('data');
+
+        $this->assertSame(['before next midnight', 'at WIB midnight'], array_column($queries, 'query'));
+    }
+
+    public function test_staff_search_history_masks_sixteen_digit_identity_numbers(): void
+    {
+        $this->searchLog('find ID 3201011234567890', 'all', 0, '2026-12-09 03:00:00');
+
+        $this->staffRequest()->getJson('/api/v1/analytics/search-logs')->assertOk()
+            ->assertJsonPath('data.0.query', 'find ID [identitas]');
+    }
+
     public function test_search_log_history_returns_standard_validation_errors(): void
     {
         $this->staffRequest()->getJson('/api/v1/analytics/search-logs?category=unknown')

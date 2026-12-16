@@ -21,6 +21,7 @@ class SearchLogResource extends JsonResource
     private function presentQuery(string $query): string
     {
         $query = preg_replace('/[\w.+-]+@[\w.-]+\.[A-Za-z]{2,}/u', '[email]', $query) ?? $query;
+        $query = preg_replace('/(?<!\d)\d{16}(?!\d)/u', '[identitas]', $query) ?? $query;
 
         return preg_replace('/(?<!\w)(?:\+?62|0)\d[\d\s().-]{7,}\d(?!\w)/u', '[nomor]', $query) ?? $query;
     }

@@ -2,6 +2,7 @@
 
 namespace App\Http\Resources;
 
+use App\Services\PublicProductContent;
 use Illuminate\Http\Request;
 use Illuminate\Http\Resources\Json\JsonResource;
 
@@ -11,7 +12,11 @@ class ProductResource extends JsonResource
     {
         return [
             'id' => $this->id,
-            'name' => $this->name,
+            'productCode' => $this->product_code,
+            'listingStatus' => $this->listing_status,
+            'availabilityStatus' => $this->availability_status,
+            'requiresConfirmation' => $this->requiresConfirmation(),
+            'name' => app(PublicProductContent::class)->name($this->resource),
             'category' => $this->category->slug,
             'categoryName' => $this->category->name,
             'brand' => $this->brand,
@@ -24,9 +29,16 @@ class ProductResource extends JsonResource
             'image' => $this->image,
             'shortDesc' => $this->short_desc,
             'description' => $this->description,
-            'specifications' => $this->specifications ?? (object) [],
+            'specifications' => app(PublicProductContent::class)->specifications($this->resource),
             'features' => $this->features ?? [],
             'tags' => $this->tags ?? [],
         ];
+    }
+
+    private function requiresConfirmation(): bool
+    {
+        return $this->availability_status === 'on_request'
+            || ! empty($this->specifications_uncertain)
+            || (is_array($this->source_metadata) && ($this->source_metadata['needs_status_check'] ?? false) === true);
     }
 }

@@ -98,6 +98,51 @@ class CatalogApiTest extends TestCase
             ->assertJsonMissingPath('meta');
     }
 
+    public function test_public_resources_present_uncertain_specs_and_add_legacy_product_code_safely(): void
+    {
+        $product = $this->product($this->laptop, [
+            'name' => 'Example M365B bundle',
+            'product_code' => 'WK-010',
+            'availability_status' => 'on_request',
+            'specifications' => [
+                'software' => 'M365B license from Pak Dwi',
+                'regional_note' => 'Garansi dari referensi brosur Epson luar negeri.',
+            ],
+            'specifications_uncertain' => ['software' => 'Belum terverifikasi'],
+            'source_metadata' => ['private_note' => 'never public'],
+        ]);
+
+        $legacy = $this->getJson('/api/products')->assertOk()
+            ->assertJsonPath('data.0.id', $product->id)
+            ->assertJsonPath('data.0.productCode', 'WK-010')
+            ->assertJsonPath('data.0.availabilityStatus', 'on_request')
+            ->assertJsonPath('data.0.requiresConfirmation', true)
+            ->assertJsonPath('data.0.specifications.software', 'Perlu konfirmasi.')
+            ->assertJsonPath('data.0.specifications.regional_note', 'Garansi dari informasi regional; ketentuan lokal perlu dikonfirmasi.')
+            ->assertJsonMissingPath('data.0.source_metadata');
+        $legacy->assertDontSee('Pak Dwi')->assertDontSee('never public');
+
+        $this->getJson('/api/v1/products/'.$product->id)->assertOk()
+            ->assertJsonPath('data.name', 'Example M365B bundle (paket perlu dikonfirmasi)')
+            ->assertJsonPath('data.specifications.software', 'Perlu konfirmasi.');
+    }
+
+    public function test_legacy_and_versioned_search_log_limits_share_the_same_ip_bucket(): void
+    {
+        for ($attempt = 0; $attempt < 30; $attempt++) {
+            $path = $attempt % 2 === 0 ? '/api/analytics/search-logs' : '/api/v1/analytics/search-logs';
+            $this->postJson($path, [
+                'query' => 'rate limit '.$attempt,
+                'category_filter' => 'all',
+                'results_count' => 0,
+            ])->assertCreated();
+        }
+
+        $this->postJson('/api/analytics/search-logs', [
+            'query' => 'one too many', 'category_filter' => 'all', 'results_count' => 0,
+        ])->assertTooManyRequests()->assertHeader('Retry-After');
+    }
+
     public function test_product_detail_is_a_raw_product_and_unknown_product_is_404(): void
     {
         $product = $this->product($this->laptop, ['name' => 'Detail Laptop']);

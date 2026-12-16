@@ -27,6 +27,13 @@ class ProductCatalogService
         return Product::query()->public()->with('category')->findOrFail($id);
     }
 
+    public function findPublicByCode(string $code): ?Product
+    {
+        return Product::query()->public()->with('category')
+            ->where('product_code', $code)
+            ->first();
+    }
+
     public function countMatches(string $search, string $category = 'all'): int
     {
         return $this->matchingQuery($search, $category)->count();

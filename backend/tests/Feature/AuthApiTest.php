@@ -244,6 +244,17 @@ class AuthApiTest extends TestCase
         );
     }
 
+    public function test_cors_does_not_grant_an_unconfigured_origin(): void
+    {
+        $response = $this->call('OPTIONS', '/api/v1/auth/me', [], [], [], [
+            'HTTP_ORIGIN' => 'https://unapproved.example',
+            'HTTP_ACCESS_CONTROL_REQUEST_METHOD' => 'GET',
+            'HTTP_ACCESS_CONTROL_REQUEST_HEADERS' => 'authorization,content-type',
+        ]);
+
+        $response->assertNoContent()->assertHeaderMissing('Access-Control-Allow-Origin');
+    }
+
     private function staff(array $attributes = []): User
     {
         return User::factory()->create(array_merge([

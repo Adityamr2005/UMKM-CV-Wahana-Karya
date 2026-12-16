@@ -2,6 +2,7 @@
 
 namespace App\Http\Resources\V1;
 
+use App\Services\PublicProductContent;
 use Illuminate\Http\Request;
 use Illuminate\Http\Resources\Json\JsonResource;
 
@@ -15,7 +16,7 @@ class ProductResource extends JsonResource
             'listing_status' => $this->listing_status,
             'availability_status' => $this->availability_status,
             'requires_confirmation' => $this->requiresConfirmation(),
-            'name' => $this->name,
+            'name' => app(PublicProductContent::class)->name($this->resource),
             'category' => $this->category->slug,
             'category_name' => $this->category->name,
             'brand' => $this->brand,
@@ -28,7 +29,7 @@ class ProductResource extends JsonResource
             'image' => $this->image,
             'short_desc' => $this->short_desc,
             'description' => $this->description,
-            'specifications' => $this->specifications ?? (object) [],
+            'specifications' => app(PublicProductContent::class)->specifications($this->resource),
             'features' => $this->features ?? [],
             'tags' => $this->tags ?? [],
         ];

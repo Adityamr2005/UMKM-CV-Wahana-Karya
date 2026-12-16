@@ -2,6 +2,9 @@
 
 namespace Tests\Feature;
 
+use App\Models\Category;
+use App\Models\Product;
+use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Http\Client\ConnectionException;
 use Illuminate\Http\Client\Request;
 use Illuminate\Support\Facades\Http;
@@ -9,6 +12,8 @@ use Tests\TestCase;
 
 class ChatbotApiTest extends TestCase
 {
+    use RefreshDatabase;
+
     protected function setUp(): void
     {
         parent::setUp();
@@ -20,6 +25,14 @@ class ChatbotApiTest extends TestCase
             'services.catalog_iq_ai.timeout' => 90,
             'services.catalog_iq_ai.connect_timeout' => 5,
             'services.catalog_iq_ai.rate_limit' => 10,
+        ]);
+        $category = Category::query()->create(['name' => 'Laptop & Notebook', 'slug' => 'laptop']);
+        Product::query()->create([
+            'category_id' => $category->id,
+            'product_code' => 'WK-010',
+            'name' => 'Public fixture product',
+            'availability_status' => 'listed',
+            'is_active' => true,
         ]);
     }
 
@@ -108,6 +121,15 @@ class ChatbotApiTest extends TestCase
         Http::assertSentCount(4);
     }
 
+    public function test_upstream_gateway_timeout_maps_to_confirmed_timeout(): void
+    {
+        Http::fake(['*' => Http::response(['detail' => 'private upstream detail'], 504)]);
+
+        $this->postJson('/api/v1/chatbot/ask', ['text' => 'Pertanyaan valid'])
+            ->assertStatus(504)->assertJsonPath('code', 'ai_service_timeout')
+            ->assertDontSee('private upstream detail');
+    }
+
     public function test_connection_failure_returns_502_without_leaking_exception(): void
     {
         Http::fake(fn () => throw new ConnectionException('Connection refused: private host details'));
@@ -166,6 +188,26 @@ class ChatbotApiTest extends TestCase
             ->assertJsonPath('data.reply', 'Silakan hubungi PIC untuk bantuan lebih lanjut.')
             ->assertJsonPath('data.product_id', null)
             ->assertJsonMissingPath('data.escalate_to_pic');
+    }
+
+    public function test_escalation_and_unavailable_or_hidden_products_never_return_catalog_links(): void
+    {
+        Product::query()->create([
+            'category_id' => Category::query()->where('slug', 'laptop')->value('id'),
+            'product_code' => 'WK-005',
+            'name' => 'Hidden fixture product',
+            'availability_status' => 'discontinued',
+            'is_active' => true,
+        ]);
+        Http::fake(['*' => Http::sequence()
+            ->push($this->validPayload(['escalate_to_pic' => true]), 200)
+            ->push($this->validPayload(['retrieved_products' => [['product_id' => 'WK-999']]]), 200)
+            ->push($this->validPayload(['retrieved_products' => [['product_id' => 'WK-005']]]), 200)]);
+
+        foreach (range(1, 3) as $_) {
+            $this->postJson('/api/v1/chatbot/ask', ['text' => 'Pertanyaan valid'])
+                ->assertOk()->assertJsonPath('data.product_id', null);
+        }
     }
 
     public function test_chatbot_rate_limit_is_configurable(): void
