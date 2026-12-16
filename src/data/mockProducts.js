@@ -1,16 +1,21 @@
 /**
  * Mock Data Katalog Produk CV Wahana Karya
  * Sesuai Use Case KBLI 47411 - Perdagangan Eceran Komputer dan Perlengkapannya
+ *
+ * Catatan Penyelarasan dengan Tim DS & Backend:
+ * - Video Conference & Lensa Kamera dikelompokkan ke kategori 'accessories' (Aksesoris, Kamera & Periferal).
+ * - Kategori 'networking' dan 'server' tetap ditampilkan di filter dengan 0 produk
+ *   sesuai Rencana Pengujian (F.5: pengujian kategori kosong & opsi indent PIC).
  */
 
 export const CATEGORIES = [
   { id: 'all', name: 'Semua Kategori' },
   { id: 'laptop', name: 'Laptop & Notebook' },
   { id: 'desktop', name: 'PC Desktop & AIO' },
-  { id: 'networking', name: 'Jaringan & Networking' },
   { id: 'printer', name: 'Printer & Scanner' },
+  { id: 'accessories', name: 'Aksesoris, Kamera & Periferal' },
+  { id: 'networking', name: 'Jaringan & Networking' },
   { id: 'server', name: 'Server & Storage' },
-  { id: 'accessories', name: 'Aksesoris & Periferal' },
 ];
 
 export const MOCK_PRODUCTS = [
@@ -37,15 +42,15 @@ export const MOCK_PRODUCTS = [
       'Grafis': 'Integrated Intel Iris Xe Graphics',
       'Sistem Operasi': 'Windows 11 Pro 64-bit Original',
       'Konektivitas': 'Wi-Fi 6E, Bluetooth 5.1, RJ-45 LAN, Thunderbolt 4',
-      'Garansi': '3 Tahun Garansi Resmi Lenovo Indonesia (Premier Support)'
+      'Garansi': '3 Tahun Garansi Resmi Lenovo Indonesia (Premier Support)',
     },
     features: [
       'Sertifikasi Standar Militer MIL-STD-810H',
       'Keamanan TPM 2.0 & Fingerprint Reader',
       'Keyboard Ergonomis Tahan Tumpahan Air',
-      'Dukungan Garansi Onsite 3 Tahun'
+      'Dukungan Garansi Onsite 3 Tahun',
     ],
-    tags: ['laptop', 'lenovo', 'thinkpad', 'i5', 'kantor', 'tkdn']
+    tags: ['laptop', 'lenovo', 'thinkpad', 'i5', 'kantor', 'tkdn'],
   },
   {
     id: 2,
@@ -69,14 +74,14 @@ export const MOCK_PRODUCTS = [
       'Layar': '14.0" LED Backlit FHD (1920x1080) Anti-glare',
       'Sistem Operasi': 'Windows 11 Home + OHS 2021',
       'Bobot': '1.45 kg Ringan & Portabel',
-      'Garansi': '2 Tahun Garansi Resmi ASUS Indonesia'
+      'Garansi': '2 Tahun Garansi Resmi ASUS Indonesia',
     },
     features: [
       'ASUS NumberPad 2.0 terintegrasi di touchpad',
       'Privasi Webcam Shield fisik',
-      'Port Lengkap termasuk VGA & HDMI untuk presentasi'
+      'Port Lengkap termasuk VGA & HDMI untuk presentasi',
     ],
-    tags: ['laptop', 'asus', 'expertbook', 'i3', 'kantor', 'sekolah']
+    tags: ['laptop', 'asus', 'expertbook', 'i3', 'kantor', 'sekolah'],
   },
   {
     id: 3,
@@ -101,14 +106,14 @@ export const MOCK_PRODUCTS = [
       'Input Device': 'Dell Pro Wireless Keyboard and Mouse',
       'Sistem Operasi': 'Windows 11 Pro 64-bit',
       'Power Supply': '260W Internal Bronze PSU 85% Efficiency',
-      'Garansi': '3 Tahun Dell ProSupport Next Business Day Onsite'
+      'Garansi': '3 Tahun Dell ProSupport Next Business Day Onsite',
     },
     features: [
       'Workstation Grade Intel Core i7 Generasi 13',
       'Sudah termasuk monitor Dell 24 inch & aksesoris',
-      'Dukungan servis onsite langsung di kantor Anda'
+      'Dukungan servis onsite langsung di kantor Anda',
     ],
-    tags: ['pc', 'desktop', 'dell', 'optiplex', 'i7', 'workstation']
+    tags: ['pc', 'desktop', 'dell', 'optiplex', 'i7', 'workstation'],
   },
   {
     id: 4,
@@ -132,14 +137,14 @@ export const MOCK_PRODUCTS = [
       'Layar': '23.8" diagonal FHD IPS widescreen LCD anti-glare',
       'Kamera': '5 MP pull-up webcam dengan mikrofon digital array ganda',
       'Sistem Operasi': 'Windows 11 Home',
-      'Garansi': '1 Tahun Garansi Resmi HP Indonesia'
+      'Garansi': '1 Tahun Garansi Resmi HP Indonesia',
     },
     features: [
       'Desain All-in-One hemat tempat dan bebas kabel berantakan',
       'Kamera Pop-up 5MP untuk meeting Zoom/Teams jernih',
-      'Speaker stereo internal bertenaga'
+      'Speaker stereo internal bertenaga',
     ],
-    tags: ['pc', 'aio', 'all-in-one', 'hp', 'i5', 'front-office']
+    tags: ['pc', 'aio', 'all-in-one', 'hp', 'i5', 'front-office'],
   },
   {
     id: 5,
@@ -162,81 +167,79 @@ export const MOCK_PRODUCTS = [
       'Resolusi Cetak': '5760 x 1440 dpi (Variable-Sized Droplet)',
       'Kecepatan Cetak': 'Hingga 33 ppm (Black) / 15 ppm (Color)',
       'Ukuran Kertas': 'Legal, A4, B5, Letter, Amplop, Custom',
-      'Garansi': '2 Tahun atau 30.000 lembar (resmi Epson Indonesia)'
+      'Garansi': '2 Tahun atau 30.000 lembar (resmi Epson Indonesia)',
     },
     features: [
       'Sistem tangki terintegrasi bebas tumpah',
       'Cetak nirkabel langsung dari smartphone melalui Epson Smart Panel',
-      'Hemat biaya operasional per halaman'
+      'Hemat biaya operasional per halaman',
     ],
-    tags: ['printer', 'epson', 'ecotank', 'scan', 'copy', 'wifi']
+    tags: ['printer', 'epson', 'ecotank', 'scan', 'copy', 'wifi'],
   },
   {
     id: 6,
-    name: 'MikroTik Cloud Router Switch CRS326-24G-2S+RM',
-    category: 'networking',
-    categoryName: 'Jaringan & Networking',
-    brand: 'MikroTik',
-    sku: 'MT-CRS326-24G',
-    price: 3850000,
-    priceFormatted: 'Rp 3.850.000',
-    stock: 6,
+    name: 'Logitech Rally Bar Mini Video Conference System',
+    category: 'accessories',
+    categoryName: 'Aksesoris, Kamera & Periferal',
+    brand: 'Logitech',
+    sku: 'LOG-RALLY-MINI',
+    price: 16400000,
+    priceFormatted: 'Rp 16.400.000',
+    stock: 4,
     stockStatus: 'Tersedia (Ready Stock)',
     tkdnStatus: 'Resmi Distributor Indonesia',
-    image: 'https://images.unsplash.com/photo-1544197150-b99a580bb7a8?auto=format&fit=crop&w=800&q=80',
-    shortDesc: 'Switch Manageable 24-Port Gigabit Ethernet + 2 SFP+ 10Gbps untuk infrastruktur kantor.',
-    description: 'Switch Layer 2 / Layer 3 enterprise bertenaga Dual Boot (RouterOS atau SwOS) dengan performa non-blocking throughput tinggi, ideal untuk sentralisasi jaringan komputer kantor.',
+    image: 'https://images.unsplash.com/photo-1587825140708-dfaf72ae4b04?auto=format&fit=crop&w=800&q=80',
+    shortDesc: 'Perangkat video conference all-in-one 4K dengan AI camera framing untuk ruang rapat kantor.',
+    description: 'Logitech Rally Bar Mini dirancang untuk ruang rapat kecil hingga menengah pada instansi pemerintahan maupun perusahaan. Menghadirkan kualitas video 4K Ultra-HD, pelacakan pembicara otomatis (RightSight), serta audio jernih bebas gema.',
     specifications: {
-      'Port LAN': '24x 10/100/1000 Gigabit Ethernet Ports',
-      'Port Fiber': '2x 10G SFP+ Cages',
-      'Sistem Operasi': 'Dual Boot: RouterOS Level 5 / SwOS',
-      'Arsitektur': 'ARM 32bit 98DX3236 @ 800 MHz',
-      'Form Factor': '1U Rackmount Chassis (Mounting brackets included)',
-      'Garansi': '1 Tahun Garansi Resmi MikroTik Indonesia'
+      'Resolusi Kamera': '4K Ultra-HD, 120° FOV dengan Motorized Pan & Tilt',
+      'Audio & Mikrofon': '6x Beamforming Mic Array + Speaker terintegrasi (jangkauan 4.5m)',
+      'Konektivitas': 'USB-C Plug & Play, HDMI Out (Dual Display), Wi-Fi, Ethernet',
+      'Kompatibilitas': 'Zoom Rooms, Microsoft Teams, Google Meet',
+      'Garansi': '2 Tahun Garansi Resmi Logitech Indonesia',
     },
     features: [
-      '24 Port Gigabit stabil untuk PC klien & printer kantor',
-      '2 Port Uplink SFP+ 10Gbps untuk server dan backbone',
-      'Dukungan VLAN, port forwarding, ACL filter'
+      'AI Auto-Framing pembicara otomatis di ruang rapat',
+      'Setup ringkas satu kabel USB ke PC/Laptop rapat',
+      'Peredam bising ruangan berbasis AI RightSound',
     ],
-    tags: ['jaringan', 'switch', 'mikrotik', 'gigabit', 'rackmount']
+    tags: ['video conference', 'kamera', 'meeting', 'logitech', 'rapat', 'webcam', 'accessories'],
   },
   {
     id: 7,
-    name: 'Synology DiskStation DS923+ 4-Bay NAS Server',
-    category: 'server',
-    categoryName: 'Server & Storage',
-    brand: 'Synology',
-    sku: 'SYN-DS923-PLUS',
-    price: 10900000,
-    priceFormatted: 'Rp 10.900.000',
+    name: 'Canon RF 24-105mm f/4L IS USM Lensa Kamera Profesional',
+    category: 'accessories',
+    categoryName: 'Aksesoris, Kamera & Periferal',
+    brand: 'Canon',
+    sku: 'CNN-RF24105-L',
+    price: 18900000,
+    priceFormatted: 'Rp 18.900.000',
     stock: 3,
     stockStatus: 'Tersedia (Ready Stock)',
-    tkdnStatus: 'Resmi Synology Indonesia',
-    image: 'https://images.unsplash.com/photo-1558494949-ef010cbdcc31?auto=format&fit=crop&w=800&q=80',
-    shortDesc: 'Pusat penyimpanan data terpusat, backup otomatis, dan kolaborasi file kantor yang aman.',
-    description: 'Synology DS923+ adalah solusi penyimpanan terpasang jaringan (NAS) fleksibel untuk bisnis kecil hingga menengah. Mengamankan aset dokumen penting, file pengadaan, dan backup komputer seluruh staf.',
+    tkdnStatus: 'Resmi Canon Datascrip',
+    image: 'https://images.unsplash.com/photo-1516035069371-29a1b244cc32?auto=format&fit=crop&w=800&q=80',
+    shortDesc: 'Lensa kamera zoom serbaguna L-Series untuk kebutuhan dokumentasi kegiatan & humas instansi.',
+    description: 'Lensa kamera standar profesional untuk tim dokumentasi, kehumasan instansi, dan produksi media kantor. Dilengkapi Image Stabilizer 5-stop, autofokus Nano USM senyap, serta ketahanan debu dan cuaca.',
     specifications: {
-      'Drive Bays': '4-Bay (Dapat diperluas hingga 9 bay dengan DX517)',
-      'Prosesor': 'AMD Ryzen R1600 Dual-Core 2.6 GHz (up to 3.1 GHz)',
-      'Memori RAM': '4GB DDR4 ECC (Upgradable to 32GB ECC)',
-      'M.2 NVMe Slot': '2x Slot M.2 untuk SSD Cache Akcelerasi',
-      'Port Jaringan': '2x 1GbE RJ-45 dengan Link Aggregation / Failover',
-      'Sistem Operasi': 'Synology DiskStation Manager (DSM)',
-      'Garansi': '3 Tahun Garansi Resmi Synology'
+      'Focal Length': '24-105mm (Wide to Telephoto)',
+      'Aperture Maksimum': 'f/4 Constant L-Series Optics',
+      'Stabilisasi': 'Optical Image Stabilizer hingga 5 stops',
+      'Motor Fokus': 'Nano USM (Cepat & Senyap untuk Foto/Video)',
+      'Ketahanan': 'Weather-sealed terhadap debu dan kelembaban',
+      'Garansi': '2 Tahun Garansi Resmi PT Datascrip Indonesia',
     },
     features: [
-      'Penyimpanan cloud privat mandiri tanpa biaya langganan bulanan',
-      'Proteksi Ransomware dengan snapshot berkala',
-      'Sinkronisasi multi-perangkat mudah dan aman'
+      'Ideal untuk dokumentasi acara resmi & liputan humas',
+      'Bukaan konstan f/4 di seluruh rentang zoom',
+      'Konstruksi L-Series kokoh standar profesional',
     ],
-    tags: ['server', 'nas', 'synology', 'storage', 'backup', 'data']
+    tags: ['lensa kamera', 'kamera', 'canon', 'dokumentasi', 'humas', 'accessories'],
   },
   {
     id: 8,
     name: 'APC Easy UPS BVX1200LI-MS 1200VA / 650W',
     category: 'accessories',
-    categoryName: 'Aksesoris & Periferal',
+    categoryName: 'Aksesoris, Kamera & Periferal',
     brand: 'Schneider APC',
     sku: 'APC-BVX-1200VA',
     price: 1850000,
@@ -245,20 +248,20 @@ export const MOCK_PRODUCTS = [
     stockStatus: 'Tersedia (Ready Stock)',
     tkdnStatus: 'Sertifikasi Keamanan SNI & Resmi',
     image: 'https://images.unsplash.com/photo-1544716278-ca5e3f4abd8c?auto=format&fit=crop&w=800&q=80',
-    shortDesc: 'Stabilizer dan baterai cadangan penyuplai daya tak terputus untuk PC dan server kantor.',
-    description: 'Melindungi perangkat komputer kerja dan perangkat jaringan dari kerusakan akibat lonjakan listrik, tegangan tidak stabil, serta pemadaman listrik mendadak.',
+    shortDesc: 'Stabilizer dan baterai cadangan penyuplai daya tak terputus untuk PC dan peralatan kantor.',
+    description: 'Melindungi perangkat komputer kerja, perangkat rapat, dan peralatan kantor dari kerusakan akibat lonjakan listrik, tegangan tidak stabil, serta pemadaman listrik mendadak.',
     specifications: {
       'Kapasitas Output': '1200VA / 650 Watts',
       'Tipe Outlet': '5x Universal Sockets (Surge Protected & Battery Backup)',
       'Fitur Voltase': 'Automatic Voltage Regulation (AVR)',
       'Panjang Kabel': '1.2 Meter',
-      'Garansi': '2 Tahun Garansi Resmi APC Schneider Electric'
+      'Garansi': '2 Tahun Garansi Resmi APC Schneider Electric',
     },
     features: [
       'Menjaga komputer tetap hidup saat listrik padam untuk simpan file kerja',
       'AVR terintegrasi menjaga voltase tetap stabil tanpa boros baterai',
-      'Slot colokan universal cocok untuk berbagai tipe steker'
+      'Slot colokan universal cocok untuk berbagai tipe steker',
     ],
-    tags: ['ups', 'apc', 'listrik', 'stabilizer', 'perlengkapan']
-  }
+    tags: ['ups', 'apc', 'listrik', 'stabilizer', 'perlengkapan', 'accessories'],
+  },
 ];

@@ -81,13 +81,13 @@ Pastikan pada Laravel Anda telah mengaktifkan CORS pada `config/cors.php`:
 {
   "success": true,
   "data": [
-    { "id": "all", "name": "Semua Kategori" },
-    { "id": "laptop", "name": "Laptop & Notebook" },
-    { "id": "desktop", "name": "PC Desktop & AIO" },
-    { "id": "networking", "name": "Jaringan & Networking" },
-    { "id": "printer", "name": "Printer & Scanner" },
-    { "id": "server", "name": "Server & Storage" },
-    { "id": "accessories", "name": "Aksesoris & Periferal" }
+    { "id": "all", "name": "Semua Kategori", "products_count": 8 },
+    { "id": "laptop", "name": "Laptop & Notebook", "products_count": 2 },
+    { "id": "desktop", "name": "PC Desktop & AIO", "products_count": 2 },
+    { "id": "printer", "name": "Printer & Scanner", "products_count": 1 },
+    { "id": "accessories", "name": "Aksesoris, Kamera & Periferal", "products_count": 3 },
+    { "id": "networking", "name": "Jaringan & Networking", "products_count": 0 },
+    { "id": "server", "name": "Server & Storage", "products_count": 0 }
   ]
 }
 ```

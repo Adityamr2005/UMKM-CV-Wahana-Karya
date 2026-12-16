@@ -6,6 +6,8 @@
 > **UMKM:** CV. Wahana Karya (KBLI 47411 - Perdagangan Eceran Komputer dan Perlengkapannya)  
 > **Penanggung Jawab Frontend:** Victor Kenji Santoso (`fs239b6y1753`)  
 > **Penanggung Jawab Backend:** Muhammad Arrafi Rakka (`fs006b6y1921`)  
+>
+> 📖 **Tautan Langsung Panduan Penggunaan Produk:** [Panduan Penggunaan Aplikasi (User Guideline)](#panduan-penggunaan-aplikasi) | [USER_GUIDE.md](./USER_GUIDE.md)
 
 ---
 
@@ -92,7 +94,8 @@ CAPSTONE PROJECT/
 ## ✨ Fitur-Fitur Utama Frontend
 
 ### 1. Katalog Produk Digital Responsif
-- Menampilkan ragam komputasi: Laptop Bisnis (Lenovo ThinkPad, ASUS ExpertBook), PC Desktop & All-in-One (Dell OptiPlex, HP ProOne), Switch Jaringan (MikroTik), Server NAS (Synology), dan UPS Kantor (APC).
+- Menampilkan ragam perangkat pengadaan CV Wahana Karya: **Laptop Bisnis** (Lenovo ThinkPad, ASUS ExpertBook), **PC Desktop & All-in-One** (Dell OptiPlex, HP ProOne), **Printer & Scanner** (Epson EcoTank), serta **Aksesoris, Kamera & Periferal** (termasuk perangkat **Video Conference** Logitech Rally Bar Mini, **Lensa Kamera** Canon RF 24-105mm, dan **UPS** APC).
+- Kategori **Jaringan & Networking** dan **Server & Storage** tetap ditampilkan di filter katalog dengan indikator jumlah `(0)` sesuai skenario pengujian kategori kosong serta menyediakan tombol **Ajukan Indent ke Pak Dwi** via WhatsApp.
 - Filter kategori dinamis dan pengurutan (harga termurah, tertinggi, nama A-Z).
 - Fitur pencarian instan (*live search*) yang otomatis mencatat kata kunci ke *Search Logs* untuk analisis UMKM.
 - Penanda status kualifikasi **TKDN + BMP** dan status stok siap kirim.
@@ -152,3 +155,49 @@ Hasil build siap dideploy ke platform hosting (seperti Vercel) yang berada di di
 
 ## 🤝 Kolaborasi dengan Backend Laravel
 Untuk format request-response dan pembuatan endpoint di Laravel oleh rekan tim (Arrafi), silakan membaca dokumentasi panduan lengkap pada [LARAVEL_API_SPEC.md](file:///d:/Dicoding/CAPSTONE%20PROJECT/LARAVEL_API_SPEC.md).
+
+---
+
+## 📖 Panduan Penggunaan Aplikasi
+
+Bagian ini merupakan **Dokumen Guideline Penggunaan Produk Catalog IQ** bagi calon pembeli, staf operasional CV Wahana Karya, dan penguji sistem mulai dari membuka aplikasi hingga memperoleh hasil. *(Versi dokumen terpisah juga tersedia di [USER_GUIDE.md](./USER_GUIDE.md)).*
+
+### 1. Membuka Aplikasi & Memahami Indikator Status API
+1. Buka aplikasi melalui tautan web yang telah dideploy, atau jalankan secara lokal menggunakan `npm run dev` dan akses `http://localhost:5173`.
+2. Perhatikan **bar informasi paling atas (Topbar)** pada bagian `API:`:
+   - **`API: Laravel Active` (Titik Hijau):** Aplikasi terhubung penuh dengan Backend Laravel dan database MySQL.
+   - **`API: Mock Ready` (Ikon Server Biru):** Server backend belum menyala atau mode standalone aktif; aplikasi otomatis memakai data simulasi lokal agar seluruh fitur tetap dapat dijalankan tanpa error.
+   - **Panel Pengujian UI (Klik tombol `API:`):** Membuka pilihan *Black-Box QA* (`Normal`, `Simulasi Loading State`, `Simulasi Empty State`, `Simulasi Error State`) untuk memeriksa ketahanan antarmuka.
+
+### 2. Menelusuri Katalog, Pencarian & Filter Kategori
+1. Pada halaman utama (`/`), ketik kata kunci perangkat pada kolom pencarian (contoh: `ThinkPad`, `TKDN`, `Video Conference`, atau `Lensa Kamera`).
+2. Klik pil **Kategori** di atas daftar produk untuk menyaring kategori tertentu (`Laptop & Notebook`, `PC Desktop & AIO`, `Printer & Scanner`, `Aksesoris, Kamera & Periferal`, `Jaringan & Networking`, `Server & Storage`), dan gunakan dropdown **Urutan** jika ingin mengurutkan berdasarkan harga termurah/tertinggi atau nama A–Z.
+3. **Arti Pesan & Label pada Kartu Produk:**
+   - **Badge Hijau `TKDN + BMP > 40%` / `Sertifikasi TKDN Resmi`:** Produk memenuhi kualifikasi tingkat komponen dalam negeri untuk pengadaan instansi pemerintah atau BUMN.
+   - **Lampu Hijau `Tersedia (Ready Stock)`:** Perangkat tersedia untuk pengadaan reguler.
+   - **Angka pada Pil Kategori `(0)` & Tampilan *Empty State* ("Belum Ada Produk di Kategori ..."):** Menunjukkan kategori tersebut (seperti *Jaringan & Networking* atau *Server & Storage*) belum memiliki stok tayang reguler di katalog, atau kata kunci tidak ditemukan. Anda dapat menekan **Lihat Semua Kategori** atau **Ajukan Indent ke Pak Dwi** untuk memesan produk tersebut secara khusus.
+   - **Tampilan *Error State* ("Gagal Mengambil Data Katalog"):** Muncul apabila permintaan API ke backend gagal/timeout; klik tombol **Coba Muat Ulang** untuk memanggil API kembali.
+
+### 3. Melihat Detail Spesifikasi (KAK) & Menghubungi WhatsApp PIC
+1. Klik tombol **Pratinjau** pada kartu produk untuk membuka jendela ringkas di halaman yang sama, atau klik **Detail** untuk membuka halaman spesifikasi lengkap (`/product/:id`).
+2. Gunakan kontrol **Jumlah Unit (`-` / `+`)** untuk menghitung total estimasi anggaran pengadaan (HPS).
+3. Klik tombol hijau **Chat WhatsApp Pak Dwi (`N Unit`)**.
+4. **Arti Hasil:** Sistem otomatis membuka WhatsApp menuju nomor resmi PIC CV Wahana Karya (**Pak Dwi**) dengan pesan pra-isi berisi nama produk, kode SKU, jumlah unit yang dibutuhkan, serta total estimasi harga guna mempercepat penerbitan **Surat Penawaran Harga (SPH)**.
+
+### 4. Konsultasi Spesifikasi Menggunakan AI Chatbot (RAG)
+1. Buka menu **AI Consultant (RAG)** di navigasi atas (`/chatbot`) atau klik tombol melayang **AI Assistant** di pojok kanan bawah.
+2. Ketik pertanyaan Anda (contoh: *"Rekomendasi laptop kantor dengan nilai TKDN > 40%"* atau *"Perangkat Video Conference dan Lensa Kamera kantor"*) atau klik salah satu pertanyaan rekomendasi di panel kiri, lalu tekan **Kirim**.
+3. **Arti Pesan, Badge, & Hasil Chatbot:**
+   - **Status `Mode Response Sementara (Simulasi Lokal)` vs `Terhubung ke AI API Backend`:** Menjelaskan apakah jawaban dihasilkan oleh modul simulasi lokal atau layanan AI RAG live (FastAPI/Flask melalui Laravel).
+   - **Badge `Intent: ...`:** Menunjukkan kategori maksud pertanyaan pengguna yang dikenali sistem (mis. `laptop_recommendation`, `audiovisual_camera_inquiry`, `indent_procurement_inquiry`, `procurement_sop`).
+   - **Respons Guardrails (`Intent: out_of_scope_guardrail`):** Jika pertanyaan keluar dari konteks pengadaan komputer/IT UMKM (mis. menanyakan cuaca atau resep), chatbot akan menolak dengan sopan dan mengarahkan pengguna kembali ke topik pengadaan CV Wahana Karya.
+   - **Produk Terkait & Sumber RAG:** Menampilkan referensi dokumen/katalog dasar jawaban AI beserta tautan langsung ke halaman detail produk terkait.
+
+### 5. Memantau Executive Dashboard Analitik (Untuk Pemilik/Staf UMKM)
+1. Buka menu **Executive Dashboard** di navigasi atas (`/dashboard`).
+2. Tinjau **4 Kartu Statistik Utama** (*Total Produk Katalog*, *Kategori Aktif*, *Konsultasi AI & SPH*, *Search Logs Terekam*) serta dua grafik interaktif (**Grafik Tren Pencarian & Konsultasi Mingguan** dan **Grafik Donat Proporsi Kategori**; arahkan kursor pada batang/segmen grafik untuk melihat rincian angka).
+3. Pada tabel **Riwayat Pengadaan & Pesanan**, gunakan tombol filter **Semua / Aktual UMKM / Simulasi Sintetis** untuk memilah transaksi.
+4. **Arti Label Penting pada Dashboard:**
+   - **Badge Hijau `✓ Data Aktual UMKM`:** Menandai 2 riwayat transaksi nyata dari CV Wahana Karya yang menjadi acuan asli bisnis.
+   - **Badge Kuning `Simulasi (Sintetis)`:** Menandai data pesanan buatan yang dibuat khusus untuk simulasi pengujian agar tidak tercampur dengan data transaksi asli.
+   - **Tabel *Aktivitas Search Logs Pengguna*:** Menampilkan kata kunci yang dicari pengunjung beserta jumlah hasil (`N Ditemukan` atau `0 Ditemukan`). Pencarian dengan hasil `0 Ditemukan` membantu pemilik UMKM mengidentifikasi perangkat yang diminati pasar tetapi belum tersedia di katalog.

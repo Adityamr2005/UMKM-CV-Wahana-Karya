@@ -92,35 +92,57 @@ function generateSimulatedRagResponse(userMsg, productId) {
     }
   }
 
-  // 3. Pertanyaan Jaringan / MikroTik / Switch
-  if (msg.includes('mikrotik') || msg.includes('switch') || msg.includes('jaringan') || msg.includes('lan') || msg.includes('router')) {
-    const switchProd = MOCK_PRODUCTS.find((p) => p.category === 'networking');
+  // 3. Pertanyaan Video Conference / Kamera / Lensa Kamera
+  if (
+    msg.includes('video conference') ||
+    msg.includes('meeting') ||
+    msg.includes('rapat') ||
+    msg.includes('kamera') ||
+    msg.includes('lensa') ||
+    msg.includes('logitech') ||
+    msg.includes('canon')
+  ) {
+    const mediaProds = MOCK_PRODUCTS.filter(
+      (p) =>
+        p.category === 'accessories' &&
+        (p.tags.includes('video conference') || p.tags.includes('lensa kamera'))
+    );
     return {
-      intent: 'networking_inquiry',
-      answer: `Untuk infrastruktur jaringan kantor, kami merekomendasikan **${switchProd.name}** (${switchProd.priceFormatted}).\n• Dilengkapi **24x Port Gigabit Ethernet** + **2x 10G SFP+**\n• Dual Boot RouterOS Level 5 / SwOS dengan form factor 1U Rackmount.\n• Stok tersedia: **${switchProd.stock} unit**.`,
-      sources: ['Knowledge Base CV Wahana Karya - Jaringan & Networking'],
-      recommendedProducts: switchProd ? [switchProd] : [],
+      intent: 'audiovisual_camera_inquiry',
+      answer: `Untuk kebutuhan **Video Conference & Peralatan Kamera** (termasuk dalam kategori *Aksesoris, Kamera & Periferal*), kami menyediakan:\n1. **Logitech Rally Bar Mini** (${mediaProds[0]?.priceFormatted || 'Rp 16.400.000'}) — Kamera rapat 4K Ultra-HD + AI Auto-Framing.\n2. **Canon RF 24-105mm f/4L IS USM** (${mediaProds[1]?.priceFormatted || 'Rp 18.900.000'}) — Lensa profesional untuk dokumentasi & kehumasan.\n\nKeduanya bergaransi resmi distributor Indonesia.`,
+      sources: ['Knowledge Base CV Wahana Karya - Aksesoris, Kamera & Periferal'],
+      recommendedProducts: mediaProds,
     };
   }
 
-  // 4. Pertanyaan Server / NAS / Backup / Synology
-  if (msg.includes('server') || msg.includes('nas') || msg.includes('synology') || msg.includes('backup') || msg.includes('storage')) {
-    const serverProd = MOCK_PRODUCTS.find((p) => p.category === 'server');
+  // 4. Pertanyaan Jaringan / MikroTik / Switch atau Server / NAS (Kategori 0 produk di katalog -> opsi indent PIC)
+  if (
+    msg.includes('mikrotik') ||
+    msg.includes('switch') ||
+    msg.includes('jaringan') ||
+    msg.includes('lan') ||
+    msg.includes('router') ||
+    msg.includes('server') ||
+    msg.includes('nas') ||
+    msg.includes('synology') ||
+    msg.includes('backup') ||
+    msg.includes('storage')
+  ) {
     return {
-      intent: 'server_storage_inquiry',
-      answer: `Untuk penyimpanan dokumen kantor terpusat dan proteksi ransomware, kami menyediakan **${serverProd.name}** (${serverProd.priceFormatted}).\n• **4-Bay NAS** dengan prosesor AMD Ryzen R1600 & ECC RAM.\n• Mendukung snapshot berkala tanpa biaya langganan cloud bulanan.\n• Garansi resmi 3 Tahun Synology.`,
-      sources: ['Knowledge Base CV Wahana Karya - Server & Storage'],
-      recommendedProducts: serverProd ? [serverProd] : [],
+      intent: 'indent_procurement_inquiry',
+      answer: `Saat ini perangkat kategori **Jaringan & Networking** maupun **Server & Storage** belum ditampilkan stok regulernya di katalog (0 produk tampil).\n\nNamun **CV Wahana Karya** tetap melayani pengadaan perangkat jaringan (MikroTik/Cisco/Switch) maupun Server/NAS secara **pemesanan khusus / indent** sesuai spesifikasi KAK Anda.\n\nSilakan klik tombol **WhatsApp Pak Dwi** untuk mengajukan permintaan penawaran (SPH).`,
+      sources: ['SOP Pengadaan & Indent CV Wahana Karya'],
+      recommendedProducts: [],
     };
   }
 
   // 5. Pertanyaan UPS / Listrik / Stabilizer / APC
   if (msg.includes('ups') || msg.includes('apc') || msg.includes('listrik') || msg.includes('baterai') || msg.includes('stabilizer')) {
-    const upsProd = MOCK_PRODUCTS.find((p) => p.category === 'accessories');
+    const upsProd = MOCK_PRODUCTS.find((p) => p.sku === 'APC-BVX-1200VA');
     return {
       intent: 'accessories_inquiry',
-      answer: `Untuk menjaga keamanan PC kantor dan server dari pemadaman listrik, kami merekomendasikan **${upsProd.name}** (${upsProd.priceFormatted}).\n• Kapasitas **1200VA / 650 Watts** dengan 5x colokan universal dan fitur AVR stabilisator tegangan otomatis.\n• Ready stock **${upsProd.stock} unit**.`,
-      sources: ['Knowledge Base CV Wahana Karya - Aksesoris & UPS'],
+      answer: `Untuk menjaga keamanan PC kantor dan peralatan rapat dari pemadaman listrik, kami merekomendasikan **${upsProd.name}** (${upsProd.priceFormatted}).\n• Kapasitas **1200VA / 650 Watts** dengan 5x colokan universal dan fitur AVR stabilisator tegangan otomatis.\n• Ready stock **${upsProd.stock} unit**.`,
+      sources: ['Knowledge Base CV Wahana Karya - Aksesoris, Kamera & Periferal'],
       recommendedProducts: upsProd ? [upsProd] : [],
     };
   }
@@ -181,7 +203,7 @@ function generateSimulatedRagResponse(userMsg, productId) {
   // 10. Jawaban Umum Default
   return {
     intent: 'general_faq',
-    answer: `Halo, saya **Asisten Cerdas CV Wahana Karya** (Mode Response Sementara). Saya dapat membantu Anda menelusuri:\n• Rekomendasi Laptop TKDN, PC Desktop, dan All-in-One\n• Switch Jaringan MikroTik, Server NAS Synology, Printer Epson, & UPS APC\n• Prosedur penerbitan SPH, BAST, dan Faktur Pajak\n\nSilakan sebutkan perangkat atau anggaran yang sedang Anda cari!`,
+    answer: `Halo, saya **Asisten Cerdas CV Wahana Karya** (Mode Response Sementara). Saya dapat membantu Anda menelusuri:\n• Rekomendasi Laptop TKDN, PC Desktop, dan All-in-One\n• Perangkat Video Conference, Lensa Kamera, Printer Epson, & UPS APC\n• Pengajuan indent kategori Jaringan & Server serta penerbitan SPH, BAST, dan Faktur Pajak\n\nSilakan sebutkan perangkat atau anggaran yang sedang Anda cari!`,
     sources: ['Knowledge Base Utama CV Wahana Karya'],
     recommendedProducts: MOCK_PRODUCTS.slice(0, 2),
   };

@@ -1,13 +1,13 @@
 /**
  * Mock Data Dashboard Analitik CV Wahana Karya
- * Sesuai Dokumen Project Plan:
- * Menampilkan ringkasan katalog, grafik tren aktivitas mingguan,
- * pesanan (2 riwayat aktual + data simulasi yang dilabeli jelas),
- * dan tren aktivitas pencarian (search logs).
+ * Sesuai Dokumen Project Plan & penyelarasan tim DS:
+ * - Kategori 'networking' dan 'server' saat ini 0 produk terdaftar di katalog (ditampilkan di filter untuk kebutuhan indent & Black-Box Testing F.5).
+ * - Video Conference & Lensa Kamera tergabung ke kategori 'accessories' (Aksesoris, Kamera & Periferal).
+ * - Menampilkan 2 riwayat transaksi aktual + data simulasi yang dilabeli jelas.
  */
 
 export const MOCK_DASHBOARD_STATS = {
-  totalProducts: 48,
+  totalProducts: 8,
   activeCategories: 6,
   totalInquiriesThisMonth: 126,
   totalSearchQueries: 412,
@@ -67,8 +67,8 @@ export const MOCK_ORDERS = [
     clientName: 'PT. Sarana Mandiri Logistik',
     clientType: 'Swasta / Korporasi',
     orderDate: '2026-11-03',
-    itemSummary: 'Pengadaan 4 Unit Dell OptiPlex 7010 + 1 Unit Switch MikroTik CRS326',
-    totalAmount: 73850000,
+    itemSummary: 'Pengadaan 4 Unit Dell OptiPlex 7010 + 1 Unit Logitech Rally Bar Mini',
+    totalAmount: 86400000,
     status: 'Selesai (Lunas)',
     isSimulation: false,
     label: 'Data Riwayat Aktual',
@@ -102,11 +102,11 @@ export const MOCK_ORDERS = [
   {
     id: 'SIM-003',
     orderNumber: 'SIM/PO/2026/11-042',
-    clientName: 'Bappeda Wilayah Timur [Simulasi]',
+    clientName: 'Bagian Humas & Protokol Daerah [Simulasi]',
     clientType: 'Instansi Pemerintah',
     orderDate: '2026-11-22',
-    itemSummary: '1 Unit Synology DS923+ NAS Server + 4 HDD 4TB Enterprise',
-    totalAmount: 24700000,
+    itemSummary: '1 Unit Lensa Canon RF 24-105mm L-Series + 1 Unit Video Conference Logitech',
+    totalAmount: 35300000,
     status: 'Tahap Verifikasi BAST',
     isSimulation: true,
     label: 'Data Simulasi (Sintetis)',
@@ -114,19 +114,19 @@ export const MOCK_ORDERS = [
 ];
 
 export const MOCK_CATEGORY_DISTRIBUTION = [
-  { name: 'Laptop & Notebook', count: 16, percentage: 33, color: '#2563eb' },
-  { name: 'PC Desktop & AIO', count: 12, percentage: 25, color: '#4f46e5' },
-  { name: 'Jaringan & Networking', count: 8, percentage: 17, color: '#0891b2' },
-  { name: 'Printer & Scanner', count: 6, percentage: 12, color: '#059669' },
-  { name: 'Server & Storage', count: 4, percentage: 8, color: '#d97706' },
-  { name: 'Aksesoris & Periferal', count: 2, percentage: 5, color: '#64748b' },
+  { name: 'Aksesoris, Kamera & Periferal', count: 3, percentage: 38, color: '#0891b2' },
+  { name: 'Laptop & Notebook', count: 2, percentage: 25, color: '#2563eb' },
+  { name: 'PC Desktop & AIO', count: 2, percentage: 25, color: '#4f46e5' },
+  { name: 'Printer & Scanner', count: 1, percentage: 12, color: '#059669' },
+  { name: 'Jaringan & Networking', count: 0, percentage: 0, color: '#d97706' },
+  { name: 'Server & Storage', count: 0, percentage: 0, color: '#64748b' },
 ];
 
 export const MOCK_TRENDING_SEARCHES = [
   { keyword: 'laptop i5 tkdn', count: 87, trend: '+24%' },
+  { keyword: 'video conference ruang rapat', count: 68, trend: '+21%' },
   { keyword: 'pc all in one kantor', count: 64, trend: '+18%' },
   { keyword: 'printer epson ecotank', count: 52, trend: '+12%' },
-  { keyword: 'switch mikrotik 24 port', count: 41, trend: '+9%' },
-  { keyword: 'nas synology backup data', count: 35, trend: '+15%' },
-  { keyword: 'ups komputer kantor', count: 29, trend: '+4%' },
+  { keyword: 'lensa kamera dokumentasi', count: 44, trend: '+16%' },
+  { keyword: 'switch mikrotik / server nas', count: 29, trend: '+9%' },
 ];

@@ -140,11 +140,11 @@ export default function ChatbotPage() {
       ],
     },
     {
-      title: 'PC Desktop, Jaringan & Server',
+      title: 'PC Desktop, Video Conference & Indent',
       prompts: [
         'PC All-in-One hemat ruang untuk meja resepsionis',
-        'Switch MikroTik 24 Port Gigabit untuk sentral jaringan kantor',
-        'Solusi NAS Synology untuk backup dokumen instansi',
+        'Rekomendasi perangkat Video Conference dan Lensa Kamera kantor',
+        'Apakah bisa pengadaan indent Switch Jaringan atau Server NAS?',
       ],
     },
     {

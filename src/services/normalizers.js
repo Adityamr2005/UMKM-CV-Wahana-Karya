@@ -12,16 +12,27 @@ export function formatRupiah(amount) {
 export function normalizeProduct(raw) {
   if (!raw) return null;
 
-  const categorySlug =
+  const rawCategorySlug =
     typeof raw.category === 'object' && raw.category !== null
       ? raw.category.slug || raw.category.id || 'all'
       : raw.category || raw.category_slug || 'laptop';
 
+  // Map Video Conference & Lensa Kamera dari backend/DS ke 'accessories' jika belum dimapping
+  const normalizedSlugLower = String(rawCategorySlug).toLowerCase().trim();
+  const categorySlug =
+    ['video_conference', 'video-conference', 'camera', 'camera_lens', 'lensa_kamera'].includes(
+      normalizedSlugLower
+    )
+      ? 'accessories'
+      : rawCategorySlug;
+
   const categoryName =
-    raw.categoryName ||
-    raw.category_name ||
-    (typeof raw.category === 'object' && raw.category !== null ? raw.category.name : null) ||
-    'Perangkat IT';
+    categorySlug === 'accessories' && categorySlug !== rawCategorySlug
+      ? 'Aksesoris, Kamera & Periferal'
+      : raw.categoryName ||
+        raw.category_name ||
+        (typeof raw.category === 'object' && raw.category !== null ? raw.category.name : null) ||
+        'Perangkat IT';
 
   const priceNum = Number(raw.price) || 0;
   const stockNum = Number(raw.stock ?? 0);
