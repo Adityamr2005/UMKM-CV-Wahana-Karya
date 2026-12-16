@@ -190,6 +190,21 @@ class ChatbotApiTest extends TestCase
             ->assertJsonMissingPath('data.escalate_to_pic');
     }
 
+    public function test_explicit_human_consultation_intent_suppresses_an_unrelated_retrieved_product(): void
+    {
+        Http::fake(['*' => Http::response($this->validPayload([
+            'intent' => 'human_consultation',
+            'escalate_to_pic' => false,
+            'retrieved_products' => [['product_id' => 'WK-010']],
+            'answer' => 'Silakan hubungi PIC untuk konsultasi langsung.',
+        ]), 200)]);
+
+        $this->postJson('/api/v1/chatbot/ask', ['text' => 'Saya ingin konsultasi langsung dengan PIC'])
+            ->assertOk()
+            ->assertJsonPath('data.reply', 'Silakan hubungi PIC untuk konsultasi langsung.')
+            ->assertJsonPath('data.product_id', null);
+    }
+
     public function test_escalation_and_unavailable_or_hidden_products_never_return_catalog_links(): void
     {
         Product::query()->create([

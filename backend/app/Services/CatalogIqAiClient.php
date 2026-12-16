@@ -73,7 +73,9 @@ class CatalogIqAiClient
             }
 
             // Jangan menampilkan tautan produk bila FastAPI menyatakan respons diblokir guardrail.
-            if (! $payload['guardrail_blocked'] && ! $payload['escalate_to_pic']) {
+            if (! $payload['guardrail_blocked']
+                && ! $payload['escalate_to_pic']
+                && ($payload['intent'] ?? null) !== 'human_consultation') {
                 $candidate = trim($first['product_id']);
                 $productId = $this->catalog->findPublicByCode($candidate)?->product_code;
             }
