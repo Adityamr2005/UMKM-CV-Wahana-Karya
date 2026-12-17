@@ -34,7 +34,7 @@ CONFIG = {
     "catalog_csv_path": "product_master_v8.csv",
     "intent_model_artifact": "intent_model_v7.joblib",
     "embedding_model_name": "sentence-transformers/paraphrase-multilingual-MiniLM-L12-v2",
-    "gemini_model_name": "gemini-2.5-flash",
+    "gemini_model_name": "gemini-3.5-flash-lite",
     "gemini_api_key": os.environ.get("GEMINI_API_KEY", ""),
     "pic_contact_info": "Admin / PIC CV. Wahana Karya (kontak PIC resmi yang tertera pada aplikasi / e-Purchasing INAPROC CV. Wahana Karya)",
     "top_k_default": 5,
@@ -125,137 +125,28 @@ def load_and_prepare_catalog_v8(config: Dict[str, Any]) -> pd.DataFrame:
 
 catalog_df = load_and_prepare_catalog_v8(CONFIG)
 
-# --- Sumber: Notebook In[3] ---
-# ==============================================================================
-# CELL 1: INSTALASI DEPENDENSI & KONFIGURASI CORE RAG V4.0
-# ==============================================================================
-
-import os
-import re
-import math
-import time
-import uuid
-import json
-import logging
-from collections import Counter
-from datetime import datetime, timezone, timedelta
-from typing import List, Dict, Any, Optional, Tuple
-
-import joblib
-import numpy as np
-import pandas as pd
-from sklearn.feature_extraction.text import TfidfVectorizer
-from sklearn.decomposition import TruncatedSVD
-from sklearn.linear_model import LogisticRegression
-
-logging.basicConfig(level=logging.INFO, format="%(asctime)s | %(levelname)s | %(message)s")
-logger = logging.getLogger("CatalogIQ-CoreRAG-v4.0")
-
-WITA_TZ = timezone(timedelta(hours=8))
-
-CONFIG = {
-    "rag_version": "v4.0-core",
-    "intent_version": "v7",
-    "catalog_excel_path": "product_master_v8.xlsx",
-    "catalog_sheet_name": "Product Master v8",
-    "catalog_csv_path": "product_master_v8.csv",
-    "intent_model_artifact": "intent_model_v7.joblib",
-    "embedding_model_name": "sentence-transformers/paraphrase-multilingual-MiniLM-L12-v2",
-    "gemini_model_name": "gemini-2.5-flash",
-    "gemini_api_key": os.environ.get("GEMINI_API_KEY", ""),
-    "pic_contact_info": "Admin / PIC CV. Wahana Karya (kontak PIC resmi yang tertera pada aplikasi / e-Purchasing INAPROC CV. Wahana Karya)",
-    "top_k_default": 5,
-    "min_relevance_score": 0.28,
-}
-print("Konfigurasi Core RAG v4.0 siap.")
-
-# --- Sumber: Notebook In[4] ---
-# ==============================================================================
-# CELL 2: DATA LOADER & NORMALISASI PRODUCT MASTER V8
-# ==============================================================================
-def load_and_prepare_catalog_v8(config: Dict[str, Any]) -> pd.DataFrame:
-    """Memuat & menormalisasi Product Master v8 sesuai aturan bisnis Pak Dwi (11 Des 2026)."""
-    if os.path.exists(config["catalog_excel_path"]):
-        df = pd.read_excel(config["catalog_excel_path"], sheet_name=config["catalog_sheet_name"])
-        source_used = f"{config['catalog_excel_path']} [{config['catalog_sheet_name']}]"
-    elif os.path.exists(config["catalog_csv_path"]):
-        df = pd.read_csv(config["catalog_csv_path"])
-        source_used = config["catalog_csv_path"]
-    else:
-        raise FileNotFoundError(
-            f"Dataset '{config['catalog_excel_path']}' tidak ditemukan. Unggah file product_master_v8.xlsx terlebih dahulu."
-        )
-
-    df = df.copy()
-    text_cols = [
-        "product_id", "nama_produk", "merek", "tipe", "model", "kategori",
-        "pajak", "status_di_file_katalog", "status_etalase_23nov2026",
-        "prosesor", "ram", "penyimpanan", "layar", "os",
-        "spesifikasi_lengkap", "spesifikasi_dugaan_belum_pasti", "spesifikasi_kosong",
-        "sumber_spesifikasi", "tingkat_verifikasi", "catatan", "sumber_data", "teks_dokumen"
-    ]
-    for col in text_cols:
-        if col not in df.columns:
-            df[col] = ""
-        df[col] = df[col].fillna("").astype(str).str.strip()
-
-    df["harga_rp"] = pd.to_numeric(df.get("harga_rp", 0), errors="coerce").fillna(0).astype(int)
-    df["stok"] = pd.to_numeric(df.get("stok", 0), errors="coerce").fillna(0).astype(int)
-
-    # Klasifikasi kebijakan status etalase v8 (Pak Dwi, 11 Des 2026)
-    def classify_v8_status(row: pd.Series) -> Tuple[str, bool, bool]:
-        status_et = row["status_etalase_23nov2026"].lower()
-        catatan_l = row["catatan"].lower()
-        spek_l = row["spesifikasi_lengkap"].lower()
-
-        if "kurasi ditolak" in status_et or "tidak dijual lagi" in catatan_l:
-            return ("discontinued_or_rejected", True, False)
-        if "sudah tidak diproduksi" in catatan_l or "sudah tidak diproduksi" in spek_l:
-            return ("discontinued", True, False)
-        if status_et == "tayang":
-            return ("active_tayang", False, True)
-        if "tidak tayang" in status_et:
-            return ("unlisted_on_demand", True, True)
-        return ("needs_pic_check", True, True)
-
-    status_parsed = df.apply(classify_v8_status, axis=1)
-    df["availability_policy"] = [x[0] for x in status_parsed]
-    df["perlu_cek_status"] = [x[1] for x in status_parsed]
-    df["is_orderable_or_procurable"] = [x[2] for x in status_parsed]
-
-    def extract_gb(val: str) -> int:
-        if not val or val == "-":
-            return 0
-        m_tb = re.search(r"(\d+(?:[.,]\d+)?)\s*tb", val.lower())
-        if m_tb:
-            return int(float(m_tb.group(1).replace(",", ".")) * 1024)
-        m_gb = re.search(r"(\d+)\s*gb", val.lower())
-        if m_gb:
-            return int(m_gb.group(1))
-        return 0
-
-    df["ram_gb"] = df["ram"].apply(extract_gb)
-    df["storage_gb"] = df["penyimpanan"].apply(extract_gb)
-
-    # Gunakan teks_dokumen terkurasi v8 tanpa mencampur spesifikasi_dugaan_belum_pasti
-    def build_search_index_text(r: pd.Series) -> str:
-        base_doc = r["teks_dokumen"] if r["teks_dokumen"] else (
-            f"{r['nama_produk']}. Merek {r['merek']}, tipe {r['tipe']}, model {r['model']}. "
-            f"Spesifikasi: {r['spesifikasi_lengkap']}. Harga: Rp{r['harga_rp']:,} ({r['pajak']}). "
-            f"Status etalase: {r['status_etalase_23nov2026']}. Stok: {r['stok']} unit."
-        )
-        return f"[{r['product_id']}] Tipe: {r['tipe']} | {base_doc}"
-
-    df["search_index_text"] = df.apply(build_search_index_text, axis=1)
-    logger.info(f"Dataset dimuat dari '{source_used}' ({len(df)} produk).")
-    return df
-
-catalog_df = load_and_prepare_catalog_v8(CONFIG)
-
 # --- Sumber: Notebook In[5] ---
 # ==============================================================================
 # CELL 3: INTENT CLASSIFIER V7 + REGEX GUARDRAIL OVERRIDES
 # ==============================================================================
+QUERY_ALIASES = {
+    r"\bvidcon\b": "video conference",
+    r"\bvc\b": "video conference",
+    r"\bweb\s*cam\b": "video conference camera",
+    r"\blogitek\b": "logitech",
+    r"\blogitec\b": "logitech",
+    r"\blogitex\b": "logitech",
+    r"\blenopo\b": "lenovo",
+    r"\bhrganya\b": "harganya",
+    r"\bhrga\b": "harga",
+    r"\bbrp\b": "berapa",
+}
+
+def normalize_query(text: str) -> str:
+    q = text.lower().strip()
+    for pattern, replacement in QUERY_ALIASES.items():
+        q = re.sub(pattern, replacement, q)
+    return re.sub(r"\s+", " ", q).strip()
 class CatalogIntentClassifierV7:
     def __init__(self, model_artifact_path: Optional[str] = None):
         self.model_artifact_path = model_artifact_path
@@ -305,7 +196,8 @@ class CatalogIntentClassifierV7:
     def _apply_regex_overrides(self, query: str) -> Optional[Tuple[str, float, str]]:
         q = query.lower().strip()
         if any(re.search(p, q) for p in [
-            r"\b(presiden|politik|pemilu|resep|masak|puisi|cerpen|pantun|cuaca|ramalan|zodiak|horoskop|piala dunia)\b",
+            r"\b(presiden|politik|pemilu|resep|masak|nasi goreng|makanan|minuman|masakan|kue|roti|puisi|cerpen|pantun|cuaca|ramalan|zodiak|horoskop|piala dunia)\b",
+            r"\bcara\s+(membuat|bikin|masak)\b(?!.*\b(pesanan|order|akun|pengadaan)\b)",
             r"\b(cara membuat aplikasi|kode python|script php|algoritma|pr matematika|sinopsis film|scraping website)\b",
         ]):
             return ("out_of_scope", 0.98, "regex_override_oos")
@@ -313,6 +205,7 @@ class CatalogIntentClassifierV7:
         if any(re.search(p, q) for p in [
             r"\b(bicara|berbicara|hubungkan|kontak|chat|telepon|whatsapp|\bwa\b)\b.*\b(admin|petugas|pic|sales|cs|customer service|manusia|staf)\b",
             r"\b(admin|petugas|pic)\b.*\b(cv\.?\s*wahana karya|langsung|bisa dihubungi)\b",
+            r"\b(penawaran resmi|minta penawaran|negosiasi(\s+harga)?|hubungi\s+siapa|kontak\s+siapa)\b",
             r"^(minta|berapa)\s+(kontak|nomor|no)\s+(admin|pic|wa|whatsapp)\b",
         ]):
             return ("human_consultation", 0.97, "regex_override_human")
@@ -329,7 +222,7 @@ class CatalogIntentClassifierV7:
         if re.search(r"\b(harga|harganya|biaya|tarif|kisaran harga|berapa duit|nominal)\b", q) and not re.search(r"\b(rekomendasi|rekomendasikan|saran|cocok untuk)\b", q):
             return ("product_price", 0.95, "regex_override_price")
 
-        if re.search(r"\b(stok|stoknya|stock|ready|ketersediaan|tersedia|masih ada|habis|kosong|bisa dipesan|bisa dibeli|tayang|turun tayang|diproduksi|kurasi)\b", q) and not re.search(r"\b(tampilkan|daftar|apa saja|katalog|lihat semua)\b", q):
+        if re.search(r"\b(stok|stoknya|stock|ready|ketersediaan|tersedia|masih ada|habis|kosong|bisa dipesan|bisa dibeli|tayang|turun tayang|diproduksi|kurasi)\b", q) and not re.search(r"\b(tampilkan|daftar|apa saja|katalog|lihat semua|rekomendasi|rekomendasikan|saran|sarankan|cocok untuk)\b", q):
             return ("product_availability", 0.94, "regex_override_availability")
 
         if re.search(r"\b(rekomendasi|rekomendasikan|saran|sarankan|cocok untuk|terbaik untuk|mending mana)\b", q):
@@ -408,8 +301,11 @@ class QueryAttributeExtractorV8:
         "Laptop": ["laptop", "notebook", "ultrabook", "ideapad", "vivobook", "gaming k16", "k3605", "a1404va"],
         "PC AIO": ["pc aio", "all-in-one", "all in one", "aio", "komputer", "desktop", "ideacentre", "24iap7", "a100"],
         "Printer": ["printer", "cetak", "ecotank", "ink tank", "l6290", "l5290"],
-        "Video Conference": ["video conference", "kamera konferensi", "conference camera", "meeting camera", "logitech group"],
-        "Lensa Kamera": ["lensa", "lens", "kamera", "sony fe", "16-35mm"],
+        "Video Conference": [
+            "video conference", "vidcon", "webcam", "web cam",
+            "kamera konferensi", "kamera meeting", "kamera rapat",
+            "conference camera", "meeting camera", "logitech group",],
+        "Lensa Kamera": ["lensa", "lensa kamera", "lens", "sony fe", "16-35mm"],
     }
 
     KNOWN_OUT_OF_CATALOG_TERMS = [
@@ -578,7 +474,7 @@ class CatalogHybridRetrieverV8:
             q_emb = self.svd.transform(q_vec)
             q_emb = q_emb / (np.linalg.norm(q_emb, axis=1, keepdims=True) + 1e-9)
             scores = np.dot(self.doc_embeddings, q_emb[0])
-        return np.clip((scores + 1.0) / 2.0, 0.0, 1.0)
+        return np.clip(scores, 0.0, 1.0)
 
     def retrieve(
         self,
@@ -751,7 +647,8 @@ class CatalogGroundedGeneratorV8:
         if intent == "out_of_scope":
             return (
                 "Maaf, pertanyaan tersebut berada di luar cakupan layanan asisten katalog **CV. Wahana Karya**. "
-                "Saya hanya dapat membantu informasi seputar katalog produk, spesifikasi teknis, harga, serta ketersediaan pengadaan kami."
+                "Saya hanya dapat membantu informasi seputar katalog produk (laptop, PC AIO, printer, dan perangkat video conference), "
+                "spesifikasi teknis, harga, serta ketersediaan pengadaan kami."
             )
 
         if intent == "human_consultation":
@@ -846,6 +743,33 @@ class CatalogGroundedGeneratorV8:
             )
         return "\n".join(lines)
 
+    def build_filtered_empty_answer(
+            self,
+            matched_tipe: str,
+            attrs: Dict[str, Any],
+            catalog_df: pd.DataFrame,
+        ) -> str:
+            pic_info = self.config["pic_contact_info"]
+            subset = catalog_df[catalog_df["tipe"].str.lower() == matched_tipe.lower()]
+            tayang_count = int((subset["availability_policy"] == "active_tayang").sum())
+            on_demand_count = int((subset["availability_policy"] == "unlisted_on_demand").sum())
+
+            budget_note = ""
+            if attrs.get("max_price") is not None:
+                budget_note = f" dengan budget maksimal {self._format_rupiah(attrs['max_price'])}"
+
+            status_notes = []
+            if tayang_count == 0:
+                status_notes.append("belum ada unit yang berstatus **Tayang** saat ini")
+            if on_demand_count > 0:
+                status_notes.append("terdapat opsi **Tidak Tayang (Turun Tayang)** yang tetap dapat dipesan sesuai permintaan pembeli")
+
+            extra = f" Saat ini pada kategori **{matched_tipe}**, " + " namun ".join(status_notes) + "." if status_notes else ""
+            return (
+                f"Untuk kategori **{matched_tipe}**{budget_note}, belum ditemukan unit yang langsung memenuhi kriteria tersebut.{extra}\n\n"
+                f"Silakan hubungi **{pic_info}** untuk konfirmasi ketersediaan, kisaran harga terbaru, atau pengajuan unit sesuai kebutuhan Anda."
+            )
+
     def generate(self, query: str, intent: str, products: List[Dict[str, Any]]) -> str:
         if (
             self.gemini_client is None
@@ -926,17 +850,19 @@ class CatalogCoreRAGPipeline:
         req_id = f"req-{uuid.uuid4().hex[:12]}"
         sess_id = session_id or f"sess-{uuid.uuid4().hex[:10]}"
 
-        intent_res = self.intent_classifier.predict(query)
+        normalized_query = normalize_query(query)
+        intent_res = self.intent_classifier.predict(normalized_query)
         intent_label = intent_res["label"]
 
         non_retrieval_intents = {"greeting", "out_of_scope", "human_consultation"}
         retrieved_products: List[Dict[str, Any]] = []
         extracted_attrs: Dict[str, Any] = {}
+        filtered_empty = False
 
         if intent_label not in non_retrieval_intents:
             prev_pids = self.session_memory.get(sess_id, [])
             retrieved_products, extracted_attrs = self.retriever.retrieve(
-                query=query,
+                query=normalized_query,
                 intent=intent_label,
                 top_k=top_k,
                 only_tayang=only_tayang,
@@ -949,14 +875,30 @@ class CatalogCoreRAGPipeline:
                 "product_availability",
                 "product_recommendation",
             }:
-                intent_label = "non_catalog_product_request"
-                intent_res["label"] = intent_label
-                intent_res["source"] += "+zero_match_escalation"
+                matched_tipe = extracted_attrs.get("tipe")
+                tipe_exists = bool(
+                    matched_tipe
+                    and (self.catalog_df["tipe"].str.lower() == matched_tipe.lower()).any()
+                )
+                if tipe_exists:
+                    filtered_empty = True
+                    intent_res["source"] += "+filtered_zero_match"
+                else:
+                    intent_label = "non_catalog_product_request"
+                    intent_res["label"] = intent_label
+                    intent_res["source"] += "+zero_match_escalation"
 
         if retrieved_products:
             self.session_memory[sess_id] = [p["product_id"] for p in retrieved_products[:5]]
 
-        answer_text = self.generator.generate(query, intent_label, retrieved_products)
+        if filtered_empty:
+            answer_text = self.generator.build_filtered_empty_answer(
+                matched_tipe=extracted_attrs["tipe"],
+                attrs=extracted_attrs,
+                catalog_df=self.catalog_df,
+            )
+        else:
+            answer_text = self.generator.generate(query, intent_label, retrieved_products)
 
         action_map = {
             "greeting": "greeting_reply",
@@ -1308,6 +1250,7 @@ class CatalogIQService:
 
         if final_intent in POLICY_ONLY_INTENTS:
             llm_mode = "deterministic_policy"
+            retrieved_products = []
         else:
             llm_mode = getattr(self.rag.generator, "_last_llm_mode", "fallback")
             if llm_mode == "fallback" and getattr(self.rag.generator, "gemini_client", None) is not None:
