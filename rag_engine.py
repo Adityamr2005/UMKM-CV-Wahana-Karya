@@ -607,8 +607,8 @@ class CatalogGroundedGeneratorV8:
         if policy == "unlisted_on_demand":
             return (
                 f"Status etalase: **{status_et}** (Stok tercatat: {stok} unit). "
-                "Sesuai ketentuan etalase CV. Wahana Karya, status *Tidak Tayang* bukan berarti produk tidak diproduksi atau tidak bisa dijual—"
-                "unit **masih dapat disediakan sesuai permintaan pembeli** (ketersediaan dan harga final dikonfirmasi melalui PIC)."
+                "Status *Tidak Tayang (Turun Tayang)* berarti produk tidak sedang tampil aktif di etalase. "
+                "Ketersediaan serta kemungkinan pemesanannya **perlu dikonfirmasi terlebih dahulu ke PIC** sebelum dapat dipastikan."
             )
         if policy == "discontinued":
             if pid == "WK-006":
@@ -762,7 +762,7 @@ class CatalogGroundedGeneratorV8:
             if tayang_count == 0:
                 status_notes.append("belum ada unit yang berstatus **Tayang** saat ini")
             if on_demand_count > 0:
-                status_notes.append("terdapat opsi **Tidak Tayang (Turun Tayang)** yang tetap dapat dipesan sesuai permintaan pembeli")
+                status_notes.append("terdapat opsi **Tidak Tayang (Turun Tayang)** yang ketersediaan dan kemungkinan pemesanannya perlu dikonfirmasi terlebih dahulu ke PIC")
 
             extra = f" Saat ini pada kategori **{matched_tipe}**, " + " namun ".join(status_notes) + "." if status_notes else ""
             return (
@@ -796,7 +796,7 @@ class CatalogGroundedGeneratorV8:
             "ATURAN WAJIB (v8):\n"
             "1. DILARANG mengarang spesifikasi di luar 'Spesifikasi Terverifikasi'. Jika suatu atribut ada di 'Spesifikasi Kosong', nyatakan belum tercantum.\n"
             "2. Jika 'Spesifikasi Dugaan (Belum Pasti)' terisi, pisahkan secara eksplisit sebagai catatan belum pasti / perlu konfirmasi.\n"
-            "3. Aturan Status Etalase: 'Tayang' = tampil aktif & tersedia; 'Tidak Tayang (Turun Tayang)' = masih tercantum di etalase sehingga TETAP DAPAT disediakan sesuai permintaan pembeli (konfirmasi ketersediaan & harga final via PIC); "
+            "3. Aturan Status Etalase: 'Tayang' = tampil aktif & tersedia; 'Tidak Tayang (Turun Tayang)' = tidak sedang tampil aktif di etalase, DILARANG memastikan unit masih dapat disediakan atau dipesan sebelum ada konfirmasi langsung dari PIC (arahkan pengguna untuk mengonfirmasi ketersediaan, status, dan harga final via PIC); "
             "'discontinued' (WK-005/WK-006) = sudah tidak diproduksi lagi (untuk WK-006 prosesor sebenarnya Core i3 meski nama katalog menulis i5-13420H, dan pemilik usaha dapat mencarikan pengganti berspesifikasi sama); 'Kurasi Ditolak' (WK-008) = sudah tidak dijual lagi.\n"
             "4. Jangan pernah menyebut angka total produk katalog secara tetap."
         )
@@ -1017,7 +1017,7 @@ ALT_PATTERN = re.compile(
 STRICT_STATUS_RULE = """
 [ATURAN WAJIB STATUS ETALASE & PRODUKSI - PATUHI 100%]
 1. Jika produk berstatus 'Tidak Tayang (Turun Tayang)' DAN MASIH DIPRODUKSI (bukan discontinued, bukan kurasi ditolak):
-   -> Jelaskan bahwa unit MASIH DAPAT disediakan/dipesan sesuai permintaan pembeli (ketersediaan dan harga final dikonfirmasi melalui PIC).
+   -> DILARANG memastikan bahwa unit masih dapat disediakan atau dipesan sebelum dikonfirmasi PIC. Jelaskan bahwa status produk sedang Tidak Tayang (Turun Tayang), sehingga ketersediaan, kemungkinan pemesanan, dan harga finalnya perlu dikonfirmasi terlebih dahulu melalui PIC.
 2. Jika produk berstatus 'Discontinued' (sudah tidak diproduksi lagi, seperti WK-005 dan WK-006) atau 'Kurasi Ditolak' (WK-008):
    -> DILARANG KERAS mengatakan produk masih dapat disediakan atau dipesan kembali.
    -> Tegaskan bahwa produk SUDAH TIDAK DIPRODUKSI / TIDAK DIJUAL LAGI sehingga tidak dapat ditayangkan kembali; PIC hanya dapat membantu mencarikan produk pengganti/alternatif yang setara.
@@ -1256,7 +1256,27 @@ class CatalogIQService:
             if llm_mode == "fallback" and getattr(self.rag.generator, "gemini_client", None) is not None:
                 warnings.append("Gemini API sedang sibuk/tidak tersedia; menggunakan template grounded.")
 
-        escalate = final_intent in {"human_consultation", "non_catalog_product_request"}
+        has_unlisted_on_demand = any(
+            str(p.get("availability_policy", "")).strip().lower() == "unlisted_on_demand"
+            or "tidak tayang" in str(p.get("status_etalase", "")).lower()
+            or "turun tayang" in str(p.get("status_etalase", "")).lower()
+            for p in products
+        )
+        raw_intent_source = str(raw.get("intent", {}).get("source", ""))
+        escalate = (
+            final_intent in {"human_consultation", "non_catalog_product_request"}
+            or "filtered_zero_match" in raw_intent_source
+            or (
+                final_intent in {
+                    "product_availability",
+                    "product_price",
+                    "product_recommendation",
+                    "product_specification",
+                    "product_catalog_search",
+                }
+                and has_unlisted_on_demand
+            )
+        )
         guardrail_blocked = final_intent == "out_of_scope"
         guardrail_reason = (
             "Pertanyaan di luar cakupan katalog produk CV. Wahana Karya."
